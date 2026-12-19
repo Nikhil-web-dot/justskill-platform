@@ -262,15 +262,43 @@ function emailTransport() {
   }
 }
 
+async function sendOtpEmail({ to, subject, text, html }) {
+  const resendKey = process.env.RESEND_API_KEY
+  if (resendKey) {
+    const from = process.env.RESEND_FROM || process.env.SMTP_FROM || 'JUSTSKILL <onboarding@resend.dev>'
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ from, to: [to], subject, text, html }),
+    })
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(payload.message || `Resend error (${res.status})`)
+    }
+    return
+  }
+
+  const mail = emailTransport()
+  if (!mail) {
+    const err = new Error('Email delivery is not configured. Set RESEND_API_KEY or SMTP_HOST/SMTP_USER/SMTP_PASS.')
+    err.status = 503
+    throw err
+  }
+
+  await mail.transporter.sendMail({ from: mail.from, to, subject, text, html })
+}
+
 export async function sendRegistrationOtp(req, res) {
   const email = String(req.body.email || '').trim().toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ message: 'A valid email address is required' })
   }
 
-  const mail = emailTransport()
-  if (!mail) {
-    return res.status(503).json({ message: 'Email delivery is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in the backend environment.' })
+  if (!process.env.RESEND_API_KEY && !emailTransport()) {
+    return res.status(503).json({ message: 'Email delivery is not configured. Set RESEND_API_KEY or SMTP_HOST, SMTP_USER, and SMTP_PASS in the backend environment.' })
   }
 
   try {
@@ -291,8 +319,7 @@ export async function sendRegistrationOtp(req, res) {
       { upsert: true, new: true, runValidators: true }
     )
 
-    await mail.transporter.sendMail({
-      from: mail.from,
+    await sendOtpEmail({
       to: email,
       subject: 'Your JUSTSKILL verification code',
       text: `Your email verification code is ${code}. It expires in 10 minutes.`,
@@ -301,8 +328,9 @@ export async function sendRegistrationOtp(req, res) {
 
     res.json({ message: 'Verification code sent. Check your inbox.' })
   } catch (err) {
+    console.error('[auth/send-registration-otp] Mail error:', err.code || err.message)
     await EmailVerification.deleteOne({ email })
-    res.status(500).json({ message: 'Could not send the verification email. Check the SMTP configuration and try again.' })
+    res.status(err.status || 500).json({ message: `Could not send the verification email (${err.code || err.message}).` })
   }
 }
 
@@ -316,9 +344,8 @@ export async function sendLoginOtp(req, res) {
   if (!account) return res.status(404).json({ message: 'This email is not registered. Create an account first.' })
   if (account.isBlocked) return res.status(403).json({ message: 'This account is blocked. Contact the administrator for help.' })
 
-  const mail = emailTransport()
-  if (!mail) {
-    return res.status(503).json({ message: 'Email delivery is not configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS in the backend environment.' })
+  if (!process.env.RESEND_API_KEY && !emailTransport()) {
+    return res.status(503).json({ message: 'Email delivery is not configured. Set RESEND_API_KEY or SMTP_HOST, SMTP_USER, and SMTP_PASS in the backend environment.' })
   }
 
   try {
@@ -335,8 +362,7 @@ export async function sendLoginOtp(req, res) {
       { upsert: true, new: true, runValidators: true }
     )
 
-    await mail.transporter.sendMail({
-      from: mail.from,
+    await sendOtpEmail({
       to: email,
       subject: 'Your JUSTSKILL sign-in code',
       text: `Your JUSTSKILL sign-in code is ${code}. It expires in 10 minutes.`,
@@ -344,9 +370,10 @@ export async function sendLoginOtp(req, res) {
     })
 
     res.json({ message: 'Sign-in code sent. Check your inbox.' })
-  } catch {
+  } catch (err) {
+    console.error('[auth/send-login-otp] Mail error:', err.code || err.message)
     await EmailVerification.deleteOne({ email, purpose: 'login' })
-    res.status(500).json({ message: 'Could not send the sign-in code. Check the SMTP configuration and try again.' })
+    res.status(err.status || 500).json({ message: `Could not send the sign-in code (${err.code || err.message}).` })
   }
 }
 
