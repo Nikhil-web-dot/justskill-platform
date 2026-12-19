@@ -263,9 +263,33 @@ function emailTransport() {
 }
 
 async function sendOtpEmail({ to, subject, text, html }) {
+  const brevoKey = process.env.BREVO_API_KEY
+  if (brevoKey) {
+    const senderEmail = process.env.SMTP_FROM || process.env.SMTP_USER || 'thekumarnikhil4@gmail.com'
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': brevoKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'JUSTSKILL & Co.', email: senderEmail },
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+        htmlContent: html,
+      }),
+    })
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(payload.message || `Brevo error (${res.status})`)
+    }
+    return
+  }
+
   const resendKey = process.env.RESEND_API_KEY
   if (resendKey) {
-    const from = process.env.RESEND_FROM || process.env.SMTP_FROM || 'JUSTSKILL <onboarding@resend.dev>'
+    const from = process.env.RESEND_FROM || 'JUSTSKILL <onboarding@resend.dev>'
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -297,7 +321,7 @@ export async function sendRegistrationOtp(req, res) {
     return res.status(400).json({ message: 'A valid email address is required' })
   }
 
-  if (!process.env.RESEND_API_KEY && !emailTransport()) {
+  if (!process.env.BREVO_API_KEY && !process.env.RESEND_API_KEY && !emailTransport()) {
     return res.status(503).json({ message: 'Email delivery is not configured. Set RESEND_API_KEY or SMTP_HOST, SMTP_USER, and SMTP_PASS in the backend environment.' })
   }
 
@@ -344,7 +368,7 @@ export async function sendLoginOtp(req, res) {
   if (!account) return res.status(404).json({ message: 'This email is not registered. Create an account first.' })
   if (account.isBlocked) return res.status(403).json({ message: 'This account is blocked. Contact the administrator for help.' })
 
-  if (!process.env.RESEND_API_KEY && !emailTransport()) {
+  if (!process.env.BREVO_API_KEY && !process.env.RESEND_API_KEY && !emailTransport()) {
     return res.status(503).json({ message: 'Email delivery is not configured. Set RESEND_API_KEY or SMTP_HOST, SMTP_USER, and SMTP_PASS in the backend environment.' })
   }
 
