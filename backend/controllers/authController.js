@@ -254,7 +254,9 @@ function emailTransport() {
       host: SMTP_HOST,
       port,
       secure: port === 465,
-      auth: { user: SMTP_USER, pass: SMTP_PASS },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      auth: { user: SMTP_USER, pass: String(SMTP_PASS).replace(/\s+/g, '') },
     }),
     from: SMTP_FROM || SMTP_USER,
   }
