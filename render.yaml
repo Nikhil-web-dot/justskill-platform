@@ -1,9 +1,10 @@
 services:
   - type: web
-    name: justskill-platform
+    name: justskill-api
     runtime: node
     plan: free
-    buildCommand: npm run build
+    rootDir: backend
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -14,6 +15,12 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
         sync: false
       - key: GEMINI_API_KEY
         sync: false

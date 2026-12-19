@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { protect } from '../middleware/auth.js'
+import { isCloudinaryConfigured, uploadToCloudinary } from '../utils/cloudinary.js'
 import FeedPost from '../models/FeedPost.js'
 import PortalMessage from '../models/PortalMessage.js'
 import User from '../models/User.js'
@@ -115,6 +116,24 @@ async function fetchCodeforcesStats(username) {
   const pointsEarned = rating >= 1600 ? 12 : rating >= 1400 ? 10 : rating >= 1200 ? 8 : rating > 0 ? 5 : 2
   return { pointsEarned, stats: { rating, maxRating, rank } }
 }
+
+// Upload file (image/PDF data URI) to Cloudinary
+router.post('/upload', protect, async (req, res) => {
+  try {
+    const file = String(req.body.file || '')
+    const folder = String(req.body.folder || 'justskill').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'justskill'
+    if (!file.startsWith('data:')) {
+      return res.status(400).json({ message: 'Provide a valid base64 data URI file.' })
+    }
+    if (!isCloudinaryConfigured()) {
+      return res.status(503).json({ message: 'Cloudinary is not configured yet.' })
+    }
+    const uploaded = await uploadToCloudinary(file, { folder })
+    res.status(201).json(uploaded)
+  } catch (err) {
+    res.status(502).json({ message: err.message || 'Could not upload file to Cloudinary.' })
+  }
+})
 
 // Feed: list posts
 router.get('/feed', protect, async (req, res) => {
