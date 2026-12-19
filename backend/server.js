@@ -88,6 +88,14 @@ if (fs.existsSync(frontendDist)) {
     res.sendFile(path.join(frontendDist, 'index.html'))
   })
 } else {
+  app.get('/', (req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'JUSTSKILL & Co. API',
+      health: '/api/health',
+      frontend: process.env.CLIENT_URL || 'Cloudflare Pages',
+    })
+  })
   app.use((req, res) => res.status(404).json({ message: 'Route not found' }))
 }
 
