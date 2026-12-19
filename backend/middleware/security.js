@@ -17,6 +17,16 @@ function stripUnsafeKeys(value) {
   return value
 }
 
+export function enforceHttps(req, res, next) {
+  if (process.env.NODE_ENV === 'production' && req.path !== '/api/health') {
+    const proto = req.headers['x-forwarded-proto']
+    if (proto && String(proto).split(',')[0].trim() !== 'https') {
+      return res.status(403).json({ message: 'HTTPS is required.' })
+    }
+  }
+  next()
+}
+
 export function securityHeaders(req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'DENY')
@@ -47,7 +57,8 @@ export function createRateLimiter({ windowMs = 15 * 60 * 1000, max = 200, messag
   if (typeof cleanup.unref === 'function') cleanup.unref()
 
   return (req, res, next) => {
-    const ip = req.ip || req.socket?.remoteAddress || 'unknown'
+    const cfIp = req.headers['cf-connecting-ip']
+    const ip = (typeof cfIp === 'string' && cfIp.trim()) || req.ip || req.socket?.remoteAddress || 'unknown'
     const now = Date.now()
     let entry = hits.get(ip)
     if (!entry || entry.resetAt <= now) {

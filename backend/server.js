@@ -5,7 +5,7 @@ import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { connectDB } from './config/db.js'
-import { createRateLimiter, sanitizeNoSql, securityHeaders } from './middleware/security.js'
+import { createRateLimiter, enforceHttps, sanitizeNoSql, securityHeaders } from './middleware/security.js'
 
 import authRoutes from './routes/authRoutes.js'
 import instituteNetworkRoutes from './routes/instituteNetworkRoutes.js'
@@ -34,6 +34,7 @@ const app = express()
 
 app.set('trust proxy', 1)
 app.disable('x-powered-by')
+app.use(enforceHttps)
 app.use(securityHeaders)
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')

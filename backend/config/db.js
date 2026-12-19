@@ -2,7 +2,11 @@ import mongoose from 'mongoose'
 
 export async function connectDB() {
   try {
-    await mongoose.connect(process.env.MONGODB_URI)
+    const uri = process.env.MONGODB_URI || ''
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 10000,
+      ...(uri.startsWith('mongodb+srv://') ? { tls: true } : {}),
+    })
     console.log('MongoDB connected')
   } catch (err) {
     console.error('MongoDB connection error:', err.message)
