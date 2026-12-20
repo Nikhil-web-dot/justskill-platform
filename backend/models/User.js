@@ -47,6 +47,14 @@ const userSchema = new mongoose.Schema(
       summary: { type: String, trim: true, maxlength: 600 },
       createdAt: { type: Date, default: Date.now },
     }],
+    researchPapers: [{
+      title: { type: String, trim: true, maxlength: 200, required: true },
+      journal: { type: String, trim: true, maxlength: 160 },
+      year: { type: String, trim: true, maxlength: 16 },
+      link: { type: String, trim: true, maxlength: 300 },
+      summary: { type: String, trim: true, maxlength: 600 },
+      createdAt: { type: Date, default: Date.now },
+    }],
     networkPosts: [{
       type: { type: String, enum: ['work', 'request', 'idea'], required: true },
       content: { type: String, trim: true, maxlength: 1200, required: true },

@@ -24,7 +24,7 @@ function countPlatforms(member) {
 export default function FacultyDashboard() {
   const { section = 'dashboard' } = useParams()
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
+  const { user, setUser, logout } = useAuth()
   const token = localStorage.getItem('justskill_auth_token')
 
   const [searchQuery, setSearchQuery] = useState('')
@@ -34,6 +34,32 @@ export default function FacultyDashboard() {
   const [endorsedIds, setEndorsedIds] = useState([])
   const [endorseBusy, setEndorseBusy] = useState('')
   const [feedback, setFeedback] = useState('')
+  const [selectedAlumnus, setSelectedAlumnus] = useState(null)
+
+  // Faculty Record, Work Domain & Research Papers form
+  const [recordForm, setRecordForm] = useState({
+    degree: '',
+    education: '',
+    domain: '',
+    specialization: '',
+    yearsExperience: '',
+    summary: '',
+    achievements: '',
+  })
+  const [paperDraft, setPaperDraft] = useState({ title: '', journal: '', year: '', link: '', summary: '' })
+  const [recordSaving, setRecordSaving] = useState(false)
+
+  useEffect(() => {
+    setRecordForm({
+      degree: user?.degree || '',
+      education: user?.education || '',
+      domain: user?.domain || '',
+      specialization: user?.specialization || '',
+      yearsExperience: user?.yearsExperience != null ? String(user.yearsExperience) : '',
+      summary: user?.summary || user?.bio || '',
+      achievements: Array.isArray(user?.achievements) ? user.achievements.join('\n') : '',
+    })
+  }, [user])
 
   const [requests, setRequests] = useState([])
   const [announcementAudience, setAnnouncementAudience] = useState('My students')
@@ -176,10 +202,65 @@ export default function FacultyDashboard() {
     }
   }
 
+  const saveFacultyRecord = async (e) => {
+    e.preventDefault()
+    if (!token || recordSaving) return
+    setRecordSaving(true)
+    setFeedback('')
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/profile`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          degree: recordForm.degree,
+          education: recordForm.education,
+          domain: recordForm.domain,
+          specialization: recordForm.specialization,
+          yearsExperience: recordForm.yearsExperience ? Number(recordForm.yearsExperience) : 0,
+          summary: recordForm.summary,
+          achievements: recordForm.achievements.split('\n').map((a) => a.trim()).filter(Boolean),
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || 'Could not save faculty record.')
+      setUser(data.user)
+      setFeedback('Faculty record and work domain updated.')
+    } catch (err) {
+      setFeedback(err.message)
+    } finally {
+      setRecordSaving(false)
+    }
+  }
+
+  const addResearchPaper = async (e) => {
+    e.preventDefault()
+    if (!paperDraft.title.trim() || !token || recordSaving) return
+    setRecordSaving(true)
+    setFeedback('')
+    try {
+      const next = [{ ...paperDraft, createdAt: new Date().toISOString() }, ...(user?.researchPapers || [])]
+      const res = await fetch(`${API_BASE_URL}/auth/profile`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ researchPapers: next }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.message || 'Could not save paper.')
+      setUser(data.user)
+      setPaperDraft({ title: '', journal: '', year: '', link: '', summary: '' })
+      setFeedback('Research paper added to your faculty record.')
+    } catch (err) {
+      setFeedback(err.message)
+    } finally {
+      setRecordSaving(false)
+    }
+  }
+
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', href: '/portal/faculty' },
     { id: 'network', label: 'Institute network', href: '/portal/faculty/network' },
     { id: 'alumni', label: 'Alumni', href: '/portal/faculty/alumni' },
+    { id: 'record', label: 'My Record & Papers', href: '/portal/faculty/record' },
   ]
 
   return (
@@ -500,37 +581,177 @@ export default function FacultyDashboard() {
         )}
 
         {(section === 'network' || section === 'alumni') && (
-          <section className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-4">
+          <section className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-5">
             <h2 className="font-heading text-lg font-bold text-[#13161c]">
-              {section === 'alumni' ? 'Institute Alumni' : 'Institute Network'} · {network.institute || user?.institute || 'Campus'}
+              {section === 'alumni' ? 'Institute Alumni · Workplace, Work, Scores & Achievements' : 'Institute Network'} · {network.institute || user?.institute || 'Campus'}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {(section === 'alumni' ? alumni : network.members || []).length === 0 ? (
                 <p className="sm:col-span-3 text-xs text-[#6e6c65]">No members found yet.</p>
               ) : (
                 (section === 'alumni' ? alumni : network.members || []).map((m) => (
-                  <article key={m.id} className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-4 space-y-2">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e8f5ee] text-xs font-bold text-[#146c43]">
-                        {initials(m.name)}
-                      </span>
-                      <div>
-                        <div className="text-xs font-bold text-[#13161c]">{m.name}</div>
-                        <div className="text-[11px] text-[#6e6c65] capitalize">{m.degree || m.role}</div>
+                  <article key={m.id} className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-5 flex flex-col justify-between gap-3">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f5ee] text-xs font-bold text-[#146c43]">
+                            {initials(m.name)}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="truncate text-xs font-bold text-[#13161c]">{m.name}</div>
+                            <div className="truncate text-[11px] text-[#6e6c65]">
+                              {[m.currentRole || m.profession, m.currentCompany].filter(Boolean).join(' · ') || m.degree || m.role}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="rounded-full bg-[#13161c] px-2.5 py-0.5 text-[10px] font-bold text-white shrink-0">
+                          Score {m.aiVisibilityScore || 0}
+                        </span>
                       </div>
+                      {m.summary && <p className="line-clamp-2 text-[11px] text-[#5c5a53]">{m.summary}</p>}
+                      {m.skills?.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {m.skills.slice(0, 4).map((sk) => (
+                            <span key={sk} className="rounded-md bg-white px-2 py-0.5 text-[10px] font-medium text-[#5c5a53] border border-[#e6e4dd]">{sk}</span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    {m.skills?.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {m.skills.slice(0, 4).map((sk) => (
-                          <span key={sk} className="rounded-md bg-white px-2 py-0.5 text-[10px] font-medium text-[#5c5a53] border border-[#e6e4dd]">{sk}</span>
-                        ))}
-                      </div>
-                    )}
+                    <div className="flex gap-2 pt-2 border-t border-[#e6e4dd]">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedAlumnus(m)}
+                        className="flex-1 rounded-xl bg-[#13161c] py-2 text-[11px] font-bold text-white hover:bg-[#2a2e38]"
+                      >
+                        View Full Record
+                      </button>
+                      {/^https?:\/\//i.test(m.resumeUrl || '') && (
+                        <a href={m.resumeUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-[#f05a28] px-3 py-2 text-[11px] font-bold text-white">
+                          Resume
+                        </a>
+                      )}
+                    </div>
                   </article>
                 ))
               )}
             </div>
           </section>
+        )}
+
+        {section === 'record' && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+            <form onSubmit={saveFacultyRecord} className="lg:col-span-6 rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-4">
+              <h2 className="font-heading text-base font-bold text-[#13161c]">Faculty Record &amp; Work Domain</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-semibold text-[#3b3933]">
+                  Designation
+                  <input value={recordForm.degree} onChange={(e) => setRecordForm((p) => ({ ...p, degree: e.target.value }))} placeholder="e.g. Assistant Professor" className="mt-1 w-full rounded-xl border border-[#dcdad2] px-3 py-2 text-xs font-normal" />
+                </label>
+                <label className="text-xs font-semibold text-[#3b3933]">
+                  Department
+                  <input value={recordForm.education} onChange={(e) => setRecordForm((p) => ({ ...p, education: e.target.value }))} placeholder="e.g. Electronics & Communication" className="mt-1 w-full rounded-xl border border-[#dcdad2] px-3 py-2 text-xs font-normal" />
+                </label>
+                <label className="text-xs font-semibold text-[#3b3933]">
+                  Work Domain
+                  <input value={recordForm.domain} onChange={(e) => setRecordForm((p) => ({ ...p, domain: e.target.value }))} placeholder="e.g. Embedded Systems, AI Search" className="mt-1 w-full rounded-xl border border-[#dcdad2] px-3 py-2 text-xs font-normal" />
+                </label>
+                <label className="text-xs font-semibold text-[#3b3933]">
+                  Years of Experience
+                  <input type="number" min="0" value={recordForm.yearsExperience} onChange={(e) => setRecordForm((p) => ({ ...p, yearsExperience: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#dcdad2] px-3 py-2 text-xs font-normal" />
+                </label>
+              </div>
+              <label className="block text-xs font-semibold text-[#3b3933]">
+                Bio &amp; Academic Record Summary
+                <textarea rows={3} value={recordForm.summary} onChange={(e) => setRecordForm((p) => ({ ...p, summary: e.target.value }))} className="mt-1 w-full rounded-xl border border-[#dcdad2] px-3 py-2 text-xs font-normal" />
+              </label>
+              <label className="block text-xs font-semibold text-[#3b3933]">
+                Achievements &amp; Awards (one per line)
+                <textarea rows={3} value={recordForm.achievements} onChange={(e) => setRecordForm((p) => ({ ...p, achievements: e.target.value }))} placeholder="Best Paper Award 2025&#10;IEEE Senior Member" className="mt-1 w-full rounded-xl border border-[#dcdad2] px-3 py-2 text-xs font-normal" />
+              </label>
+              <button type="submit" disabled={recordSaving} className="rounded-xl bg-[#13161c] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#2a2e38]">
+                {recordSaving ? 'Saving…' : 'Save Faculty Record'}
+              </button>
+            </form>
+
+            <div className="lg:col-span-6 rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-4">
+              <h2 className="font-heading text-base font-bold text-[#13161c]">Research Papers &amp; Publications</h2>
+              <form onSubmit={addResearchPaper} className="grid gap-3 rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-4 sm:grid-cols-2">
+                <input required value={paperDraft.title} onChange={(e) => setPaperDraft((p) => ({ ...p, title: e.target.value }))} placeholder="Paper title" className="sm:col-span-2 rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs" />
+                <input value={paperDraft.journal} onChange={(e) => setPaperDraft((p) => ({ ...p, journal: e.target.value }))} placeholder="Journal / Conference (e.g. IEEE)" className="rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs" />
+                <input value={paperDraft.year} onChange={(e) => setPaperDraft((p) => ({ ...p, year: e.target.value }))} placeholder="Year (e.g. 2026)" className="rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs" />
+                <input value={paperDraft.link} onChange={(e) => setPaperDraft((p) => ({ ...p, link: e.target.value }))} placeholder="DOI or PDF link (https://...)" className="sm:col-span-2 rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs" />
+                <textarea rows={2} value={paperDraft.summary} onChange={(e) => setPaperDraft((p) => ({ ...p, summary: e.target.value }))} placeholder="Short abstract" className="sm:col-span-2 rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs" />
+                <button type="submit" disabled={recordSaving} className="w-fit rounded-xl bg-[#f05a28] px-4 py-2 text-xs font-bold text-white hover:bg-[#d94d1f]">
+                  Add Paper
+                </button>
+              </form>
+
+              <div className="space-y-3">
+                {(user?.researchPapers || []).length === 0 ? (
+                  <p className="text-xs text-[#6e6c65]">No papers added yet.</p>
+                ) : (
+                  user.researchPapers.map((p, idx) => (
+                    <article key={p._id || idx} className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-4 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-xs font-bold text-[#13161c]">{p.title}</h3>
+                        {p.year && <span className="text-[11px] font-mono text-[#6e6c65]">{p.year}</span>}
+                      </div>
+                      {p.journal && <p className="text-[11px] font-medium text-[#f05a28]">{p.journal}</p>}
+                      {p.summary && <p className="text-[11px] text-[#5c5a53]">{p.summary}</p>}
+                    </article>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {selectedAlumnus && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#13161c]/70 p-4" onClick={() => setSelectedAlumnus(null)}>
+            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl space-y-4" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-start justify-between gap-4 border-b border-[#eceae3] pb-4">
+                <div>
+                  <h3 className="font-heading text-xl font-bold text-[#13161c]">{selectedAlumnus.name}</h3>
+                  <p className="text-xs text-[#6e6c65]">
+                    {[selectedAlumnus.currentRole || selectedAlumnus.profession, selectedAlumnus.currentCompany, selectedAlumnus.degree].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
+                <button type="button" onClick={() => setSelectedAlumnus(null)} className="rounded-xl border border-[#dcdad2] px-3 py-1 text-xs font-bold">Close</button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                <div className="rounded-2xl bg-[#faf9f6] p-3.5">
+                  <span className="text-[10px] font-semibold uppercase text-[#8c8a82]">Workplace</span>
+                  <p className="mt-1 font-bold text-[#13161c]">{selectedAlumnus.currentCompany || 'Not listed'}</p>
+                </div>
+                <div className="rounded-2xl bg-[#faf9f6] p-3.5">
+                  <span className="text-[10px] font-semibold uppercase text-[#8c8a82]">Skill Score</span>
+                  <p className="mt-1 font-bold text-[#13161c]">{selectedAlumnus.aiVisibilityScore || 0} / 100</p>
+                </div>
+              </div>
+              {selectedAlumnus.summary && <p className="text-xs text-[#4f4d46] leading-relaxed">{selectedAlumnus.summary}</p>}
+              {selectedAlumnus.achievements?.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold text-[#13161c]">Achievements</h4>
+                  <ul className="mt-1 list-disc pl-4 text-xs text-[#4f4d46] space-y-1">
+                    {selectedAlumnus.achievements.map((a, i) => <li key={i}>{a}</li>)}
+                  </ul>
+                </div>
+              )}
+              {selectedAlumnus.researchPapers?.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold text-[#13161c]">Research Papers</h4>
+                  <ul className="mt-1 list-disc pl-4 text-xs text-[#4f4d46] space-y-1">
+                    {selectedAlumnus.researchPapers.map((p, i) => <li key={i}>{p.title} {p.year ? `(${p.year})` : ''}</li>)}
+                  </ul>
+                </div>
+              )}
+              {/^https?:\/\//i.test(selectedAlumnus.resumeUrl || '') && (
+                <a href={selectedAlumnus.resumeUrl} target="_blank" rel="noreferrer" className="inline-block rounded-xl bg-[#f05a28] px-4 py-2 text-xs font-bold text-white">
+                  Open Resume
+                </a>
+              )}
+            </div>
+          </div>
         )}
       </main>
     </div>

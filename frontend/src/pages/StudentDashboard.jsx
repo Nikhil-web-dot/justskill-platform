@@ -1296,16 +1296,15 @@ export default function StudentDashboard() {
                 <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#e8f5ee] font-heading text-lg font-bold text-[#146c43]">
                   {initials(selectedMember.name)}
                 </span>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="font-heading text-xl font-bold text-[#13161c]">{selectedMember.name}</h1>
-                    <span className="rounded-full bg-[#e8f5ee] px-2.5 py-0.5 text-[11px] font-bold text-[#146c43]">✓ Verified member</span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-[#6e6c65]">
-                    {[selectedMember.currentRole || selectedMember.profession, selectedMember.currentCompany].filter(Boolean).join(' · ') || selectedMember.role}
-                  </p>
-                  <p className="text-[11px] text-[#8c8a82]">{[selectedMember.degree, instituteNetwork.institute].filter(Boolean).join(' · ')}</p>
-                </div>
+                    <div className="min-w-0">
+                      <h1 className="font-heading text-xl font-bold text-[#13161c]">{selectedMember.name}</h1>
+                      <p className="mt-0.5 text-xs text-[#6e6c65]">
+                        {[selectedMember.currentRole || selectedMember.profession || selectedMember.specialization, selectedMember.currentCompany].filter(Boolean).join(' · ') || selectedMember.role}
+                      </p>
+                      <p className="text-[11px] text-[#8c8a82]">
+                        {[selectedMember.degree, selectedMember.domain, instituteNetwork.institute, selectedMember.location].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <span className="rounded-full border border-[#e6e4dd] bg-[#faf9f6] px-3 py-1 text-[11px] font-semibold text-[#5c5a53]">Open to mentoring</span>
@@ -1323,29 +1322,129 @@ export default function StudentDashboard() {
                 </div>
 
                 <div className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-4">
-                  <h2 className="font-heading text-sm font-bold text-[#13161c]">Career path</h2>
-                  <div className="space-y-4 border-l-2 border-[#e6e4dd] pl-4">
-                    {selectedMember.currentRole && (
-                      <div>
-                        <div className="text-xs font-bold text-[#13161c]">{selectedMember.currentRole}</div>
-                        <div className="text-[11px] text-[#6e6c65]">{selectedMember.currentCompany || 'Current role'}</div>
-                      </div>
-                    )}
-                    <div>
-                      <div className="text-xs font-bold text-[#13161c]">{selectedMember.degree || 'Graduate'}</div>
-                      <div className="text-[11px] text-[#6e6c65]">{instituteNetwork.institute}</div>
+                  <h2 className="font-heading text-sm font-bold text-[#13161c]">
+                    {selectedMember.role === 'faculty' ? 'Academic Record & Work Domain' : 'Workplace & Career Path'}
+                  </h2>
+                  <div className="grid gap-3 sm:grid-cols-2 text-xs">
+                    <div className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-3.5">
+                      <span className="text-[10px] font-semibold uppercase text-[#8c8a82]">
+                        {selectedMember.role === 'faculty' ? 'Department / Domain' : 'Current Workplace'}
+                      </span>
+                      <p className="mt-1 font-bold text-[#13161c]">
+                        {selectedMember.role === 'faculty'
+                          ? [selectedMember.education || selectedMember.domain, selectedMember.specialization].filter(Boolean).join(' · ') || instituteNetwork.institute
+                          : [selectedMember.currentRole || selectedMember.profession, selectedMember.currentCompany].filter(Boolean).join(' @ ') || 'Not listed'}
+                      </p>
+                    </div>
+                    <div className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-3.5">
+                      <span className="text-[10px] font-semibold uppercase text-[#8c8a82]">Experience &amp; Qualification</span>
+                      <p className="mt-1 font-bold text-[#13161c]">
+                        {[selectedMember.degree, selectedMember.yearsExperience != null ? `${selectedMember.yearsExperience} yrs exp` : ''].filter(Boolean).join(' · ') || instituteNetwork.institute}
+                      </p>
                     </div>
                   </div>
                 </div>
 
+                {/* All Scores (Platform Score, Coding Platforms, Skill Tests) */}
                 <div className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-3">
-                  <h2 className="font-heading text-sm font-bold text-[#13161c]">Skills</h2>
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-heading text-sm font-bold text-[#13161c]">All Scores &amp; Verified Skills</h2>
+                    <span className="rounded-full bg-[#13161c] px-3 py-1 text-xs font-bold text-white">
+                      Skill Score: {selectedMember.aiVisibilityScore || 0} / 100
+                    </span>
+                  </div>
                   <div className="flex flex-wrap gap-2">
+                    {Object.entries(selectedMember.codingPlatforms || {})
+                      .filter(([, v]) => v?.connected)
+                      .map(([key, v]) => (
+                        <span key={key} className="rounded-lg border border-[#ccebd9] bg-[#e8f5ee] px-3 py-1 text-xs font-semibold text-[#146c43] capitalize">
+                          {key} {v.stats?.solvedTotal ? `(${v.stats.solvedTotal} solved)` : v.stats?.rating ? `(Rating ${v.stats.rating})` : `(+${v.pointsEarned || 0} pts)`}
+                        </span>
+                      ))}
+                    {(selectedMember.skillTests || []).filter((t) => t.status === 'verified').map((t) => (
+                      <span key={t._id || t.skill} className="rounded-lg border border-[#ccebd9] bg-[#e8f5ee] px-3 py-1 text-xs font-bold text-[#146c43]">
+                        ✓ {t.skill} ({t.score}%)
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {(selectedMember.skills || []).map((s) => (
                       <span key={s} className="rounded-full border border-[#e6e4dd] bg-[#faf9f6] px-3 py-1 text-xs font-medium text-[#3b3933]">{s}</span>
                     ))}
                   </div>
                 </div>
+
+                {/* Work, Projects & Resume */}
+                {(selectedMember.projects?.length > 0 || selectedMember.resumeUrl || selectedMember.portfolioUrl) && (
+                  <div className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="font-heading text-sm font-bold text-[#13161c]">Work, Projects &amp; Resume</h2>
+                      <div className="flex flex-wrap gap-2">
+                        {/^https?:\/\//i.test(selectedMember.resumeUrl || '') && (
+                          <a href={selectedMember.resumeUrl} target="_blank" rel="noreferrer" className="rounded-xl bg-[#f05a28] px-3.5 py-1.5 text-xs font-bold text-white">
+                            Open Resume
+                          </a>
+                        )}
+                        {/^https?:\/\//i.test(selectedMember.portfolioUrl || '') && (
+                          <a href={selectedMember.portfolioUrl} target="_blank" rel="noreferrer" className="rounded-xl border border-[#dcdad2] bg-white px-3.5 py-1.5 text-xs font-bold text-[#13161c]">
+                            Portfolio
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    {(selectedMember.projects || []).length > 0 && (
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {selectedMember.projects.map((p, idx) => (
+                          <div key={p._id || idx} className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-4">
+                            <div className="text-xs font-bold text-[#13161c]">{p.title}</div>
+                            {p.tech && <div className="text-[11px] font-medium text-[#f05a28] mt-0.5">{p.tech}</div>}
+                            {p.summary && <p className="mt-1 text-[11px] text-[#6e6c65]">{p.summary}</p>}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Faculty Research Papers & Publications */}
+                {(selectedMember.role === 'faculty' || selectedMember.researchPapers?.length > 0) && (
+                  <div className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-3">
+                    <h2 className="font-heading text-sm font-bold text-[#13161c]">Research Papers &amp; Publications</h2>
+                    {(selectedMember.researchPapers || []).length === 0 ? (
+                      <p className="text-xs text-[#6e6c65]">No research papers added yet.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {selectedMember.researchPapers.map((paper, idx) => (
+                          <div key={paper._id || idx} className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="text-xs font-bold text-[#13161c]">{paper.title}</div>
+                              {paper.year && <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#5c5a53] border border-[#e6e4dd]">{paper.year}</span>}
+                            </div>
+                            {paper.journal && <div className="text-[11px] text-[#f05a28] font-medium mt-0.5">{paper.journal}</div>}
+                            {paper.summary && <p className="mt-1 text-[11px] text-[#6e6c65]">{paper.summary}</p>}
+                            {/^https?:\/\//i.test(paper.link || '') && (
+                              <a href={paper.link} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[11px] font-bold text-[#13161c] underline">
+                                Read Paper →
+                              </a>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Achievements Till Now */}
+                {(selectedMember.achievements?.length > 0 || selectedMember.certifications?.length > 0 || selectedMember.certificates?.length > 0) && (
+                  <div className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-3">
+                    <h2 className="font-heading text-sm font-bold text-[#13161c]">Achievements &amp; Credentials</h2>
+                    <ul className="space-y-1.5 text-xs text-[#4f4d46] list-disc pl-4">
+                      {(selectedMember.achievements || []).map((a, idx) => <li key={`ach-${idx}`}>{a}</li>)}
+                      {(selectedMember.certifications || []).map((c, idx) => <li key={`cert-${idx}`}>{c}</li>)}
+                      {(selectedMember.certificates || []).map((c) => <li key={c.id}>{c.programName} · {c.organization}</li>)}
+                    </ul>
+                  </div>
+                )}
 
                 <div className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-3">
                   <h2 className="font-heading text-sm font-bold text-[#13161c]">How they can help</h2>

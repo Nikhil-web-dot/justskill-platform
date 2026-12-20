@@ -18,7 +18,7 @@ export async function getInstituteNetwork(req, res) {
     const [accountCount, members] = await Promise.all([
       User.countDocuments(instituteMembersQuery),
       User.find(instituteMembersQuery)
-        .select('memberId profilePhoto name email phone location role careerStatus currentRole currentCompany yearsExperience profession specialization achievements linkedin github website portfolioUrl resumeUrl summary bio degree education currentSemester skills certifications networkPosts')
+        .select('memberId profilePhoto name email phone location role careerStatus currentRole currentCompany yearsExperience profession specialization domain achievements projects researchPapers linkedin github website portfolioUrl resumeUrl resumeFileName aiVisibilityScore codingPlatforms skillTests verificationBadge summary bio degree education currentSemester skills certifications networkPosts')
         .sort({ name: 1 })
         .lean(),
     ])
@@ -60,14 +60,23 @@ export async function getInstituteNetwork(req, res) {
         yearsExperience: member.yearsExperience,
         profession: member.profession || '',
         specialization: member.specialization || '',
+        domain: member.domain || '',
         achievements: member.achievements || [],
+        projects: member.projects || [],
+        researchPapers: member.researchPapers || [],
         summary: member.summary || '',
         bio: member.bio || '',
         degree: member.degree || member.education || '',
+        education: member.education || '',
         currentSemester: member.currentSemester || '',
         skills: member.skills || [],
         certifications: member.certifications || [],
         resumeUrl: member.resumeUrl || '',
+        resumeFileName: member.resumeFileName || '',
+        aiVisibilityScore: member.aiVisibilityScore || 0,
+        codingPlatforms: member.codingPlatforms || {},
+        skillTests: member.skillTests || [],
+        verificationBadge: member.verificationBadge || { verified: false },
         networkPosts: (member.networkPosts || []).slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)),
         certificates: certificatesByUser.get(String(member._id)) || [],
         linkedin: member.linkedin,

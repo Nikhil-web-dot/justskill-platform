@@ -37,6 +37,7 @@ function publicUser(user) {
     currentCompany: user.currentCompany,
     achievements: user.achievements,
     projects: user.projects || [],
+    researchPapers: user.researchPapers || [],
     networkPosts: user.networkPosts || [],
     skills: user.skills,
     specialization: user.specialization,
@@ -191,6 +192,33 @@ export async function updateProfile(req, res) {
         })
       }
       req.user.projects = projects
+    }
+    if (Object.hasOwn(req.body, 'researchPapers')) {
+      if (!Array.isArray(req.body.researchPapers)) {
+        return res.status(400).json({ message: 'Research papers must be a list' })
+      }
+      if (req.body.researchPapers.length > 40) {
+        return res.status(400).json({ message: 'Keep up to 40 research papers' })
+      }
+      const papers = []
+      for (const item of req.body.researchPapers) {
+        if (!item || typeof item.title !== 'string' || !item.title.trim()) {
+          return res.status(400).json({ message: 'Each research paper needs a title' })
+        }
+        const link = typeof item.link === 'string' ? item.link.trim() : ''
+        if (!isSafeHttpUrl(link)) {
+          return res.status(400).json({ message: 'Paper link must be a valid http:// or https:// URL.' })
+        }
+        papers.push({
+          title: item.title.trim().slice(0, 200),
+          journal: typeof item.journal === 'string' ? item.journal.trim().slice(0, 160) : '',
+          year: typeof item.year === 'string' ? item.year.trim().slice(0, 16) : '',
+          link: link.slice(0, 300),
+          summary: typeof item.summary === 'string' ? item.summary.trim().slice(0, 600) : '',
+          createdAt: item.createdAt || new Date(),
+        })
+      }
+      req.user.researchPapers = papers
     }
     if (Object.hasOwn(req.body, 'networkPosts')) {
       if (!Array.isArray(req.body.networkPosts)) {
