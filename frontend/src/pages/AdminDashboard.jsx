@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Activity, Award, BriefcaseBusiness, Building2, FileText, GraduationCap, LogOut, Search, Shield, Users, X } from 'lucide-react'
+import { Activity, Award, BriefcaseBusiness, Building2, FileText, GraduationCap, LogOut, Pencil, Search, Shield, Users, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import siteLogo from '../assets/LOGO.svg'
 import ProfileAvatar from '../components/ProfileAvatar'
 import CareerSessionAdminPanel from '../components/CareerSessionAdminPanel'
+import InstitutePicker, { DegreePicker, DepartmentPicker, SessionBatchPicker } from '../components/InstitutePicker'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api'
 const PAGE_SIZE = 50
@@ -54,6 +55,8 @@ export default function AdminDashboard() {
   const [ambassadorTestResult, setAmbassadorTestResult] = useState('')
   const [badgeLabel, setBadgeLabel] = useState('JUSTSKILL Verified Member')
   const [badgeMessage, setBadgeMessage] = useState('Your JUSTSKILL profile and credentials have been verified by our administration team.')
+  const [editingMember, setEditingMember] = useState(false)
+  const [editForm, setEditForm] = useState({})
 
   useEffect(() => {
     let active = true
@@ -149,10 +152,67 @@ export default function AdminDashboard() {
 
   const openMember = (member) => {
     setSelectedUser(member)
+    setEditingMember(false)
+    setEditForm({
+      name: member.name || '',
+      email: member.email || '',
+      phone: member.phone || '',
+      location: member.location || '',
+      role: member.role || 'student',
+      institute: member.institute || '',
+      department: member.department || '',
+      batch: member.batch || '',
+      degree: member.degree || '',
+      education: member.education || '',
+      currentSemester: member.currentSemester || '',
+      careerStatus: member.careerStatus || 'student',
+      currentRole: member.currentRole || '',
+      currentCompany: member.currentCompany || '',
+      domain: member.domain || '',
+      profession: member.profession || '',
+      specialization: member.specialization || '',
+      yearsExperience: member.yearsExperience != null ? String(member.yearsExperience) : '',
+      companyName: member.companyName || '',
+      industry: member.industry || '',
+      companySize: member.companySize || '',
+      aiVisibilityScore: member.aiVisibilityScore != null ? String(member.aiVisibilityScore) : '',
+      skills: Array.isArray(member.skills) ? member.skills.join(', ') : '',
+      achievements: Array.isArray(member.achievements) ? member.achievements.join('\n') : '',
+      certifications: Array.isArray(member.certifications) ? member.certifications.join('\n') : '',
+      summary: member.summary || '',
+      bio: member.bio || '',
+      resumeUrl: member.resumeUrl || '',
+      linkedin: member.linkedin || '',
+      github: member.github || '',
+      website: member.website || '',
+      portfolioUrl: member.portfolioUrl || '',
+      emailVerified: Boolean(member.emailVerified),
+      newPassword: '',
+    })
     setAmbassadorTestName(member.instituteAmbassador?.testName || '')
     setAmbassadorTestResult(member.instituteAmbassador?.testResult || '')
     setActionError('')
     setActionMessage('')
+  }
+
+  const updateEditField = (event) => {
+    const { name, value, type, checked } = event.target
+    setEditForm((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
+  }
+
+  const submitEditMember = async (event) => {
+    event.preventDefault()
+    if (!selectedUser) return
+    const payload = {
+      ...editForm,
+      skills: editForm.skills.split(',').map((s) => s.trim()).filter(Boolean),
+      achievements: editForm.achievements.split('\n').map((s) => s.trim()).filter(Boolean),
+      certifications: editForm.certifications.split('\n').map((s) => s.trim()).filter(Boolean),
+    }
+    if (!payload.newPassword?.trim()) delete payload.newPassword
+    await manageSelectedUser(`/admin/users/${selectedUser.id}`, 'PATCH', payload)
+    setEditForm((current) => ({ ...current, newPassword: '' }))
+    setEditingMember(false)
   }
 
   const totalUsers = useMemo(() => Object.values(roleCounts).reduce((sum, count) => sum + Number(count || 0), 0), [roleCounts])
@@ -367,7 +427,14 @@ export default function AdminDashboard() {
                         <td className="px-5 py-4"><div className="flex items-center gap-3"><ProfileAvatar user={member} className="h-10 w-10 border border-slate-200 text-xl" /><div><p className="font-semibold text-slate-900">{member.name}</p><p className="text-xs text-slate-500">{member.email}</p></div></div></td>
                         <td className="px-5 py-4"><div className="flex flex-col items-start gap-1.5"><span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">{ROLE_LABELS[member.role] || member.role}</span>{member.verificationBadge?.verified && <span className="rounded-full bg-[#e8f5ee] px-2.5 py-1 text-[10px] font-bold text-[#146c43]">✓ Verified ({member.verificationBadge.badgeId})</span>}{member.instituteAmbassador && <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">Institute ambassador</span>}{member.isBlocked && <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-rose-700">Blocked</span>}</div></td>
                         <td className="px-5 py-4 text-slate-700">{[member.currentRole, member.currentCompany || member.companyName].filter(Boolean).join(' · ') || member.profession || '—'}</td>
-                        <td className="px-5 py-4 text-slate-600">{member.institute || '—'}</td>
+                        <td className="px-5 py-4 text-slate-600">
+                          <div>{member.institute || '—'}</div>
+                          {(member.department || member.batch) && (
+                            <div className="mt-0.5 text-[11px] text-slate-400">
+                              {[member.department, member.batch ? `Batch ${member.batch}` : ''].filter(Boolean).join(' · ')}
+                            </div>
+                          )}
+                        </td>
                         <td className="px-5 py-4 text-xs text-slate-600"><span>{member.networkPosts?.length || 0} posts</span><span className="mx-1.5 text-slate-300">·</span><span>{member.applications?.length || 0} applications</span><span className="mx-1.5 text-slate-300">·</span><span>{member.consultations?.length || 0} consultations</span></td>
                         <td className="px-5 py-4 text-right"><button type="button" onClick={() => openMember(member)} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">View details</button></td>
                       </tr>
@@ -388,8 +455,70 @@ export default function AdminDashboard() {
         <section role="dialog" aria-modal="true" aria-labelledby="admin-member-name" className="mx-auto my-3 w-full max-w-4xl rounded-3xl bg-white p-5 shadow-2xl sm:my-5 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4"><ProfileAvatar user={selectedUser} className="h-14 w-14 rounded-2xl border border-indigo-100 text-3xl" /><div><p className="text-xs font-semibold uppercase tracking-wide text-[#f05a28]">{ROLE_LABELS[selectedUser.role] || selectedUser.role} · {selectedUser.memberId}</p><div className="mt-1 flex flex-wrap items-center gap-2"><h2 id="admin-member-name" className="text-2xl font-bold">{selectedUser.name}</h2>{selectedUser.verificationBadge?.verified && <span className="rounded-full bg-[#e8f5ee] px-2.5 py-0.5 text-xs font-bold text-[#146c43]">✓ {selectedUser.verificationBadge.label || 'Verified'} ({selectedUser.verificationBadge.badgeId})</span>}</div><p className="mt-1 text-sm text-slate-500">Joined {dateLabel(selectedUser.createdAt)} · Email {selectedUser.emailVerified ? 'verified' : 'not verified'}</p></div></div>
-            <button type="button" onClick={() => setSelectedUser(null)} aria-label="Close member details" className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"><X className="h-5 w-5" /></button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingMember((open) => !open)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${editingMember ? 'border-[#13161c] bg-[#13161c] text-white' : 'border-[#dcdad2] bg-white text-[#13161c] hover:bg-[#faf9f6]'}`}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                {editingMember ? 'Close Editor' : 'Edit All Data'}
+              </button>
+              <button type="button" onClick={() => setSelectedUser(null)} aria-label="Close member details" className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"><X className="h-5 w-5" /></button>
+            </div>
           </div>
+
+          {editingMember && (
+            <form onSubmit={submitEditMember} className="mt-6 rounded-2xl border border-[#e6e4dd] bg-[#faf9f6] p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6e4dd] pb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-[#13161c]">Edit Member / Student Data</h3>
+                  <p className="text-xs text-[#6e6c65]">Admin override: update college, department, batch, degree, role, contact info, skills, score, and links.</p>
+                </div>
+                <button type="submit" disabled={actionBusy} className="rounded-xl bg-[#f05a28] px-4 py-2 text-xs font-bold text-white hover:bg-[#d94d1f] disabled:opacity-50">
+                  {actionBusy ? 'Saving…' : 'Save Changes'}
+                </button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <label className="text-xs font-semibold text-[#3b3933]">Full name<input required name="name" value={editForm.name || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Email<input required type="email" name="email" value={editForm.email || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Phone<input name="phone" value={editForm.phone || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Location<input name="location" value={editForm.location || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Role<select name="role" value={editForm.role || 'student'} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal">{Object.entries(ROLE_LABELS).map(([val, label]) => <option key={val} value={val}>{label}</option>)}</select></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Career status<select name="careerStatus" value={editForm.careerStatus || 'student'} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal"><option value="student">Student</option><option value="seeking">Seeking</option><option value="placed">Placed</option><option value="working">Working</option></select></label>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <InstitutePicker id="admin-edit-institute" name="institute" value={editForm.institute || ''} onChange={updateEditField} labelClassName="mb-1 block text-xs font-semibold text-[#3b3933]" className="w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" />
+                <DepartmentPicker id="admin-edit-department" name="department" value={editForm.department || ''} onChange={updateEditField} labelClassName="mb-1 block text-xs font-semibold text-[#3b3933]" className="w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" />
+                <DegreePicker id="admin-edit-degree" name="degree" value={editForm.degree || ''} onChange={updateEditField} labelClassName="mb-1 block text-xs font-semibold text-[#3b3933]" className="w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" />
+                <SessionBatchPicker id="admin-edit-batch" name="batch" value={editForm.batch || ''} onChange={updateEditField} labelClassName="mb-1 block text-xs font-semibold text-[#3b3933]" className="w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <label className="text-xs font-semibold text-[#3b3933]">Semester<input name="currentSemester" value={editForm.currentSemester || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Domain<input name="domain" value={editForm.domain || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Platform score (0-100)<input type="number" min="0" max="100" name="aiVisibilityScore" value={editForm.aiVisibilityScore || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Years experience<input type="number" min="0" max="80" name="yearsExperience" value={editForm.yearsExperience || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Current role<input name="currentRole" value={editForm.currentRole || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Current company<input name="currentCompany" value={editForm.currentCompany || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Profession<input name="profession" value={editForm.profession || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Specialization<input name="specialization" value={editForm.specialization || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-semibold text-[#3b3933]">Skills (comma separated)<input name="skills" value={editForm.skills || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Resume URL<input name="resumeUrl" value={editForm.resumeUrl || ''} onChange={updateEditField} placeholder="https://..." className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">LinkedIn<input name="linkedin" value={editForm.linkedin || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">GitHub<input name="github" value={editForm.github || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Summary<textarea rows={2} name="summary" value={editForm.summary || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Achievements (one per line)<textarea rows={2} name="achievements" value={editForm.achievements || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="text-xs font-semibold text-[#3b3933]">Reset password (optional, 8+ chars)<input type="password" name="newPassword" minLength={8} value={editForm.newPassword || ''} onChange={updateEditField} placeholder="Leave blank to keep current password" className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="flex items-center gap-2 self-end pb-2 text-xs font-semibold text-[#3b3933]"><input type="checkbox" name="emailVerified" checked={Boolean(editForm.emailVerified)} onChange={updateEditField} /> Email verified</label>
+              </div>
+            </form>
+          )}
 
           <section className="mt-6 rounded-2xl border border-[#ccebd9] bg-[#f4fbf7] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">

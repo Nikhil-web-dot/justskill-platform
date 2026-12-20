@@ -14,10 +14,40 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 function adminUserPayload(user) {
   return {
     id: user._id,
-    memberId: user.memberId,
+    memberId: user.memberId || `JS-${user._id.toString().toUpperCase()}`,
     name: user.name,
     email: user.email,
+    emailVerified: Boolean(user.emailVerified),
+    phone: user.phone || '',
+    location: user.location || '',
     role: user.role,
+    institute: user.institute || '',
+    department: user.department || '',
+    batch: user.batch || '',
+    degree: user.degree || '',
+    education: user.education || '',
+    currentSemester: user.currentSemester || '',
+    careerStatus: user.careerStatus || 'student',
+    currentRole: user.currentRole || '',
+    currentCompany: user.currentCompany || '',
+    domain: user.domain || '',
+    profession: user.profession || '',
+    specialization: user.specialization || '',
+    yearsExperience: user.yearsExperience,
+    companyName: user.companyName || '',
+    industry: user.industry || '',
+    companySize: user.companySize || '',
+    summary: user.summary || '',
+    bio: user.bio || '',
+    linkedin: user.linkedin || '',
+    github: user.github || '',
+    website: user.website || '',
+    portfolioUrl: user.portfolioUrl || '',
+    resumeUrl: user.resumeUrl || '',
+    skills: user.skills || [],
+    achievements: user.achievements || [],
+    certifications: user.certifications || [],
+    aiVisibilityScore: user.aiVisibilityScore,
     isBlocked: user.isBlocked,
     blockedReason: user.blockedReason,
     blockedAt: user.blockedAt,
@@ -68,6 +98,122 @@ export async function createAdminUser(req, res) {
     if (error.name === 'ValidationError') return res.status(400).json({ message: error.message })
     console.error('[admin/create-user] Could not create account:', error)
     res.status(500).json({ message: 'Could not create the member account.' })
+  }
+}
+
+export async function updateAdminUser(req, res) {
+  try {
+    const user = await findMember(req, res)
+    if (!user) return
+
+    const stringFields = [
+      'name', 'phone', 'location', 'institute', 'department', 'batch', 'degree',
+      'education', 'currentSemester', 'currentRole', 'currentCompany', 'domain',
+      'profession', 'specialization', 'companyName', 'industry', 'companySize',
+      'summary', 'bio', 'linkedin', 'github', 'website', 'portfolioUrl', 'resumeUrl',
+    ]
+
+    for (const field of stringFields) {
+      if (Object.hasOwn(req.body, field)) {
+        if (typeof req.body[field] !== 'string') {
+          return res.status(400).json({ message: `${field} must be text.` })
+        }
+        const value = req.body[field].trim()
+        if (field === 'name' && !value) {
+          return res.status(400).json({ message: 'Name cannot be empty.' })
+        }
+        user[field] = value
+      }
+    }
+
+    if (Object.hasOwn(req.body, 'email')) {
+      const email = String(req.body.email || '').trim().toLowerCase()
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ message: 'Enter a valid email address.' })
+      }
+      if (email !== user.email && await User.exists({ email, _id: { $ne: user._id } })) {
+        return res.status(409).json({ message: 'Another account already uses this email address.' })
+      }
+      user.email = email
+    }
+
+    if (Object.hasOwn(req.body, 'role')) {
+      const nextRole = String(req.body.role || '')
+      if (!roles.includes(nextRole)) {
+        return res.status(400).json({ message: 'Choose a valid role.' })
+      }
+      if (String(user._id) === String(req.user._id) && nextRole !== 'admin') {
+        return res.status(400).json({ message: 'You cannot remove your own Super Admin role.' })
+      }
+      user.role = nextRole
+    }
+
+    if (Object.hasOwn(req.body, 'careerStatus')) {
+      const status = String(req.body.careerStatus || '')
+      if (status && !['student', 'seeking', 'placed', 'working'].includes(status)) {
+        return res.status(400).json({ message: 'Choose a valid career status.' })
+      }
+      if (status) user.careerStatus = status
+    }
+
+    if (Object.hasOwn(req.body, 'emailVerified')) {
+      user.emailVerified = Boolean(req.body.emailVerified)
+    }
+
+    if (Object.hasOwn(req.body, 'yearsExperience')) {
+      const raw = req.body.yearsExperience
+      if (raw === '' || raw === null || raw === undefined) {
+        user.yearsExperience = undefined
+      } else {
+        const yrs = Number(raw)
+        if (!Number.isFinite(yrs) || yrs < 0 || yrs > 80) {
+          return res.status(400).json({ message: 'Years of experience must be between 0 and 80.' })
+        }
+        user.yearsExperience = yrs
+      }
+    }
+
+    if (Object.hasOwn(req.body, 'aiVisibilityScore')) {
+      const raw = req.body.aiVisibilityScore
+      if (raw !== '' && raw !== null && raw !== undefined) {
+        const score = Number(raw)
+        if (!Number.isFinite(score) || score < 0 || score > 100) {
+          return res.status(400).json({ message: 'Platform score must be between 0 and 100.' })
+        }
+        user.aiVisibilityScore = Math.round(score)
+      }
+    }
+
+    if (Object.hasOwn(req.body, 'skills')) {
+      const list = Array.isArray(req.body.skills) ? req.body.skills : String(req.body.skills || '').split(',')
+      user.skills = list.map((s) => String(s).trim()).filter(Boolean)
+    }
+
+    if (Object.hasOwn(req.body, 'achievements')) {
+      const list = Array.isArray(req.body.achievements) ? req.body.achievements : String(req.body.achievements || '').split('\n')
+      user.achievements = list.map((s) => String(s).trim()).filter(Boolean)
+    }
+
+    if (Object.hasOwn(req.body, 'certifications')) {
+      const list = Array.isArray(req.body.certifications) ? req.body.certifications : String(req.body.certifications || '').split('\n')
+      user.certifications = list.map((s) => String(s).trim()).filter(Boolean)
+    }
+
+    if (Object.hasOwn(req.body, 'newPassword') && String(req.body.newPassword || '').trim()) {
+      const nextPassword = String(req.body.newPassword)
+      if (nextPassword.length < 8) {
+        return res.status(400).json({ message: 'New password must be at least 8 characters.' })
+      }
+      user.password = nextPassword
+    }
+
+    await user.save()
+    res.json({ user: adminUserPayload(user), message: `${user.name}'s account data has been updated.` })
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ message: 'Another account already uses this email address.' })
+    if (error.name === 'ValidationError') return res.status(400).json({ message: error.message })
+    console.error('[admin/update-user] Could not update account:', error)
+    res.status(500).json({ message: 'Could not update the member account.' })
   }
 }
 
@@ -330,6 +476,8 @@ export async function listAdminUsers(req, res) {
         { name: safeSearch },
         { email: safeSearch },
         { institute: safeSearch },
+        { department: safeSearch },
+        { batch: safeSearch },
         { currentCompany: safeSearch },
         { currentRole: safeSearch },
       ]
@@ -338,7 +486,7 @@ export async function listAdminUsers(req, res) {
     const [total, records, roleCounts] = await Promise.all([
       User.countDocuments(query),
       User.find(query)
-        .select('memberId name email emailVerified phone location role companyName industry companySize activeJobPosts institute education degree currentSemester careerStatus currentRole currentCompany yearsExperience profession specialization achievements skills summary bio linkedin github website portfolioUrl resumeUrl certifications aiVisibilityScore verificationBadge skillTests subscription subscriptionExpiry isBlocked blockedReason blockedAt adminAccessPlan adminAccessUntil adminCoupons networkPosts createdAt updatedAt')
+        .select('memberId name email emailVerified phone location role companyName industry companySize activeJobPosts institute department batch education degree domain currentSemester careerStatus currentRole currentCompany yearsExperience profession specialization achievements skills summary bio linkedin github website portfolioUrl resumeUrl certifications aiVisibilityScore verificationBadge skillTests subscription subscriptionExpiry isBlocked blockedReason blockedAt adminAccessPlan adminAccessUntil adminCoupons networkPosts createdAt updatedAt')
         .sort({ createdAt: -1, _id: -1 })
         .skip((page - 1) * limit)
         .limit(limit)
