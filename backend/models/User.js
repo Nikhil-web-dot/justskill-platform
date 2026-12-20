@@ -32,6 +32,8 @@ const userSchema = new mongoose.Schema(
     // Candidate / Student specific
     skills: [{ type: String }],
     institute: { type: String },
+    department: { type: String, trim: true },
+    batch: { type: String, trim: true },
     domain: { type: String, trim: true },
     education: { type: String },
     degree: { type: String },

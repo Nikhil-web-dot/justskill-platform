@@ -108,6 +108,8 @@ export default function StudentDashboard() {
 
   const [instituteNetwork, setInstituteNetwork] = useState({ institute: '', accountCount: 0, members: [] })
   const [networkTab, setNetworkTab] = useState('all')
+  const [networkDeptFilter, setNetworkDeptFilter] = useState('')
+  const [networkBatchFilter, setNetworkBatchFilter] = useState('')
   const [selectedMember, setSelectedMember] = useState(null)
   const [memberMessage, setMemberMessage] = useState('')
   const [memberNotice, setMemberNotice] = useState('')
@@ -583,6 +585,24 @@ export default function StudentDashboard() {
     return { matched, missing, readiness }
   }, [targetJd, user, includeVerifiedSkills, verifiedPlatformSkills])
 
+  const networkDepartments = useMemo(() => {
+    const depts = new Set()
+    for (const m of instituteNetwork.members || []) {
+      const d = (m.department || m.education || '').trim()
+      if (d) depts.add(d)
+    }
+    return Array.from(depts).sort()
+  }, [instituteNetwork.members])
+
+  const networkBatches = useMemo(() => {
+    const batches = new Set()
+    for (const m of instituteNetwork.members || []) {
+      const b = (m.batch || '').trim()
+      if (b) batches.add(b)
+    }
+    return Array.from(batches).sort((a, b) => b.localeCompare(a))
+  }, [instituteNetwork.members])
+
   const filteredMembers = useMemo(() => {
     const q = globalSearch.trim().toLowerCase()
     return (instituteNetwork.members || []).filter((m) => {
@@ -591,14 +611,19 @@ export default function StudentDashboard() {
         (networkTab === 'students' && m.role === 'student') ||
         (networkTab === 'alumni' && ['professional', 'freelancer', 'consultant'].includes(m.role)) ||
         (networkTab === 'faculty' && ['faculty', 'admin'].includes(m.role))
+      const deptVal = (m.department || m.education || '').trim()
+      const deptMatch = !networkDeptFilter || deptVal === networkDeptFilter
+      const batchMatch = !networkBatchFilter || (m.batch || '').trim() === networkBatchFilter
       const searchMatch =
         !q ||
         String(m.name || '').toLowerCase().includes(q) ||
         String(m.degree || '').toLowerCase().includes(q) ||
+        deptVal.toLowerCase().includes(q) ||
+        String(m.batch || '').toLowerCase().includes(q) ||
         (m.skills || []).some((s) => String(s).toLowerCase().includes(q))
-      return roleMatch && searchMatch
+      return roleMatch && deptMatch && batchMatch && searchMatch
     })
-  }, [instituteNetwork.members, networkTab, globalSearch])
+  }, [instituteNetwork.members, networkTab, networkDeptFilter, networkBatchFilter, globalSearch])
 
   const filteredOpportunities = useMemo(() => {
     const q = globalSearch.trim().toLowerCase()
@@ -1195,24 +1220,51 @@ export default function StudentDashboard() {
               </svg>
             </section>
 
-            <div className="flex flex-wrap gap-2">
-              {[
-                { id: 'all', label: 'All members' },
-                { id: 'students', label: 'Students' },
-                { id: 'alumni', label: 'Alumni' },
-                { id: 'faculty', label: 'Faculty' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setNetworkTab(tab.id)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
-                    networkTab === tab.id ? 'bg-[#13161c] text-white' : 'border border-[#e6e4dd] bg-white text-[#5c5a53]'
-                  }`}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: 'all', label: 'All members' },
+                  { id: 'students', label: 'Students' },
+                  { id: 'alumni', label: 'Alumni' },
+                  { id: 'faculty', label: 'Faculty' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setNetworkTab(tab.id)
+                      setNetworkDeptFilter('')
+                      setNetworkBatchFilter('')
+                    }}
+                    className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
+                      networkTab === tab.id ? 'bg-[#13161c] text-white' : 'border border-[#e6e4dd] bg-white text-[#5c5a53]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <select
+                  value={networkDeptFilter}
+                  onChange={(e) => setNetworkDeptFilter(e.target.value)}
+                  className="rounded-full border border-[#e6e4dd] bg-white px-3.5 py-1.5 text-xs font-medium text-[#3b3933]"
                 >
-                  {tab.label}
-                </button>
-              ))}
+                  <option value="">All Departments</option>
+                  {networkDepartments.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+                {(networkTab === 'alumni' || networkTab === 'students' || networkTab === 'all') && (
+                  <select
+                    value={networkBatchFilter}
+                    onChange={(e) => setNetworkBatchFilter(e.target.value)}
+                    className="rounded-full border border-[#e6e4dd] bg-white px-3.5 py-1.5 text-xs font-medium text-[#3b3933]"
+                  >
+                    <option value="">All Sessions / Batches</option>
+                    {networkBatches.map((b) => <option key={b} value={b}>Batch {b}</option>)}
+                  </select>
+                )}
+              </div>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
@@ -1232,6 +1284,11 @@ export default function StudentDashboard() {
                         <p className="mt-0.5 text-[11px] text-[#6e6c65]">
                           {[m.degree || m.role, m.currentRole || m.profession].filter(Boolean).join(' · ')}
                         </p>
+                        {(m.department || m.batch) && (
+                          <p className="mt-0.5 text-[10px] text-[#8c8a82]">
+                            {[m.department || m.education, m.batch ? `Batch ${m.batch}` : ''].filter(Boolean).join(' · ')}
+                          </p>
+                        )}
                         {m.skills?.[0] && (
                           <span className="mt-2 inline-block rounded-lg bg-[#f6f5f0] px-2.5 py-0.5 text-[11px] font-medium text-[#5c5a53]">
                             {m.skills[0]}

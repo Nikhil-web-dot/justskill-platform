@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Lock, Mail, UserRound } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import siteLogo from '../assets/LOGO.svg'
-import InstitutePicker from '../components/InstitutePicker'
+import InstitutePicker, { DepartmentPicker } from '../components/InstitutePicker'
+import { BATCH_YEARS } from '../data/indianInstitutions'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api'
 const roles = [
@@ -65,7 +66,7 @@ export default function Login({ initialMode = 'login' }) {
   const [loginMethod, setLoginMethod] = useState('password')
   const [form, setForm] = useState({
     name: '', email: '', password: '', confirmPassword: '', otp: '', role: 'student',
-    institute: '', education: '', degree: '', profession: '', specialization: '',
+    institute: '', department: '', batch: '', education: '', degree: '', profession: '', specialization: '',
     yearsExperience: '', skills: '', portfolioUrl: '', companyName: '', industry: '',
     companySize: '', website: '',
   })
@@ -345,9 +346,18 @@ export default function Login({ initialMode = 'login' }) {
                 {['student', 'professional', 'faculty'].includes(form.role) && (
                   <>
                     <InstitutePicker id="institute" name="institute" required={['student', 'faculty'].includes(form.role)} value={form.institute} onChange={update} labelClassName={labelClass} className={inputClass} />
+                    <DepartmentPicker id="department" name="department" required={['student', 'faculty'].includes(form.role)} value={form.department} onChange={update} labelClassName={labelClass} className={inputClass} />
                     <div className="grid gap-3 sm:grid-cols-2">
-                      <div><label className={labelClass} htmlFor="degree">{form.role === 'faculty' ? 'Designation / Title' : 'Degree / Batch'}</label><input id="degree" name="degree" value={form.degree} onChange={update} className={inputClass} placeholder={form.role === 'faculty' ? 'e.g. Assistant Professor' : 'e.g. B.Tech ECE'} /></div>
-                      <div><label className={labelClass} htmlFor="education">{form.role === 'faculty' ? 'Department' : 'Branch / Domain'}</label><input id="education" name="education" value={form.education} onChange={update} className={inputClass} placeholder="e.g. Computer Science" /></div>
+                      <div>
+                        <label className={labelClass} htmlFor="batch">{form.role === 'faculty' ? 'Joining Year / Session' : 'Batch / Passout Session'}</label>
+                        <select id="batch" name="batch" value={form.batch} onChange={update} className={inputClass}>
+                          <option value="">Select batch / session</option>
+                          {BATCH_YEARS.map((yr) => (
+                            <option key={yr} value={yr}>{yr}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div><label className={labelClass} htmlFor="degree">{form.role === 'faculty' ? 'Designation / Title' : 'Degree'}</label><input id="degree" name="degree" value={form.degree} onChange={update} className={inputClass} placeholder={form.role === 'faculty' ? 'e.g. Assistant Professor' : 'e.g. B.Tech'} /></div>
                     </div>
                   </>
                 )}

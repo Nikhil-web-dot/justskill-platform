@@ -29,6 +29,8 @@ export default function FacultyDashboard() {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [studentFilter, setStudentFilter] = useState('all')
+  const [deptFilter, setDeptFilter] = useState('')
+  const [batchFilter, setBatchFilter] = useState('')
   const [network, setNetwork] = useState({ institute: '', members: [] })
   const [loading, setLoading] = useState(true)
   const [endorsedIds, setEndorsedIds] = useState([])
@@ -105,14 +107,46 @@ export default function FacultyDashboard() {
     })
   }, [network.members, searchQuery])
 
+  const availableDepartments = useMemo(() => {
+    const set = new Set()
+    for (const m of network.members || []) {
+      const d = (m.department || m.education || '').trim()
+      if (d) set.add(d)
+    }
+    return Array.from(set).sort()
+  }, [network.members])
+
+  const availableBatches = useMemo(() => {
+    const set = new Set()
+    for (const m of network.members || []) {
+      const b = (m.batch || '').trim()
+      if (b) set.add(b)
+    }
+    return Array.from(set).sort((a, b) => b.localeCompare(a))
+  }, [network.members])
+
   const alumni = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return (network.members || []).filter((m) => {
       if (!['professional', 'freelancer', 'consultant'].includes(m.role)) return false
+      const deptVal = (m.department || m.education || '').trim()
+      if (deptFilter && deptVal !== deptFilter) return false
+      if (batchFilter && (m.batch || '').trim() !== batchFilter) return false
       if (!q) return true
-      return String(m.name || '').toLowerCase().includes(q) || (m.skills || []).some((s) => String(s).toLowerCase().includes(q))
+      return String(m.name || '').toLowerCase().includes(q) || deptVal.toLowerCase().includes(q) || (m.skills || []).some((s) => String(s).toLowerCase().includes(q))
     })
-  }, [network.members, searchQuery])
+  }, [network.members, searchQuery, deptFilter, batchFilter])
+
+  const facultyMembers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return (network.members || []).filter((m) => {
+      if (m.role !== 'faculty') return false
+      const deptVal = (m.department || m.education || '').trim()
+      if (deptFilter && deptVal !== deptFilter) return false
+      if (!q) return true
+      return String(m.name || '').toLowerCase().includes(q) || deptVal.toLowerCase().includes(q)
+    })
+  }, [network.members, searchQuery, deptFilter])
 
   const visibleStudents = useMemo(() => {
     if (studentFilter === 'top') return students.filter((s) => (s.aiVisibilityScore || 0) >= 80)
@@ -582,14 +616,28 @@ export default function FacultyDashboard() {
 
         {(section === 'network' || section === 'alumni') && (
           <section className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-5">
-            <h2 className="font-heading text-lg font-bold text-[#13161c]">
-              {section === 'alumni' ? 'Institute Alumni · Workplace, Work, Scores & Achievements' : 'Institute Network'} · {network.institute || user?.institute || 'Campus'}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-heading text-lg font-bold text-[#13161c]">
+                {section === 'alumni' ? 'Institute Alumni · By Session & Department' : 'Institute Faculty & Network · Department-wise'} · {network.institute || user?.institute || 'Campus'}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} className="rounded-full border border-[#e6e4dd] bg-[#faf9f6] px-3.5 py-1.5 text-xs font-medium text-[#3b3933]">
+                  <option value="">All Departments</option>
+                  {availableDepartments.map((d) => <option key={d} value={d}>{d}</option>)}
+                </select>
+                {section === 'alumni' && (
+                  <select value={batchFilter} onChange={(e) => setBatchFilter(e.target.value)} className="rounded-full border border-[#e6e4dd] bg-[#faf9f6] px-3.5 py-1.5 text-xs font-medium text-[#3b3933]">
+                    <option value="">All Sessions / Batches</option>
+                    {availableBatches.map((b) => <option key={b} value={b}>Batch {b}</option>)}
+                  </select>
+                )}
+              </div>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {(section === 'alumni' ? alumni : network.members || []).length === 0 ? (
-                <p className="sm:col-span-3 text-xs text-[#6e6c65]">No members found yet.</p>
+              {(section === 'alumni' ? alumni : facultyMembers.length > 0 ? facultyMembers : (network.members || []).filter((m) => !deptFilter || (m.department || m.education || '').trim() === deptFilter)).length === 0 ? (
+                <p className="sm:col-span-3 text-xs text-[#6e6c65]">No members found for this filter.</p>
               ) : (
-                (section === 'alumni' ? alumni : network.members || []).map((m) => (
+                (section === 'alumni' ? alumni : facultyMembers.length > 0 ? facultyMembers : (network.members || []).filter((m) => !deptFilter || (m.department || m.education || '').trim() === deptFilter)).map((m) => (
                   <article key={m.id} className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-5 flex flex-col justify-between gap-3">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">

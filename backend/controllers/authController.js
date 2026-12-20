@@ -28,6 +28,8 @@ function publicUser(user) {
     companyDescription: user.companyDescription || '',
     companyGallery: user.companyGallery || [],
     institute: user.institute,
+    department: user.department || '',
+    batch: user.batch || '',
     domain: user.domain,
     education: user.education,
     degree: user.degree,
@@ -65,7 +67,7 @@ function publicUser(user) {
 }
 
 const profileStringFields = [
-  'name', 'phone', 'location', 'institute', 'domain', 'education', 'degree', 'currentSemester', 'specialization', 'companyName', 'companyDescription',
+  'name', 'phone', 'location', 'institute', 'department', 'batch', 'domain', 'education', 'degree', 'currentSemester', 'specialization', 'companyName', 'companyDescription',
   'profession', 'portfolioUrl', 'website', 'linkedin', 'github', 'summary', 'bio', 'resumeUrl',
   'currentRole', 'currentCompany',
 ]
@@ -438,6 +440,8 @@ export async function register(req, res) {
       role,
       otp,
       institute,
+      department,
+      batch,
       education,
       degree,
       companyName,
@@ -500,9 +504,11 @@ export async function register(req, res) {
       password,
       emailVerified: true,
       role,
-      institute,
-      education,
-      degree,
+      institute: String(institute || '').trim(),
+      department: String(department || '').trim(),
+      batch: String(batch || '').trim(),
+      education: String(education || department || '').trim(),
+      degree: String(degree || '').trim(),
       companyName,
       industry,
       companySize,

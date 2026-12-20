@@ -18,7 +18,7 @@ export async function getInstituteNetwork(req, res) {
     const [accountCount, members] = await Promise.all([
       User.countDocuments(instituteMembersQuery),
       User.find(instituteMembersQuery)
-        .select('memberId profilePhoto name email phone location role careerStatus currentRole currentCompany yearsExperience profession specialization domain achievements projects researchPapers linkedin github website portfolioUrl resumeUrl resumeFileName aiVisibilityScore codingPlatforms skillTests verificationBadge summary bio degree education currentSemester skills certifications networkPosts')
+        .select('memberId profilePhoto name email phone location role careerStatus currentRole currentCompany yearsExperience profession specialization domain department batch achievements projects researchPapers linkedin github website portfolioUrl resumeUrl resumeFileName aiVisibilityScore codingPlatforms skillTests verificationBadge summary bio degree education currentSemester skills certifications networkPosts')
         .sort({ name: 1 })
         .lean(),
     ])
@@ -61,6 +61,8 @@ export async function getInstituteNetwork(req, res) {
         profession: member.profession || '',
         specialization: member.specialization || '',
         domain: member.domain || '',
+        department: member.department || member.education || '',
+        batch: member.batch || '',
         achievements: member.achievements || [],
         projects: member.projects || [],
         researchPapers: member.researchPapers || [],
