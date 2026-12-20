@@ -10,6 +10,118 @@ import { randomBytes } from 'node:crypto'
 const roles = ['student', 'professional', 'freelancer', 'company', 'consultant', 'client', 'candidate', 'faculty', 'admin']
 const memberRoles = roles.filter((role) => role !== 'admin')
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const escapeHtml = (value) => String(value ?? '')
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;')
+
+const FIELD_LABELS = {
+  name: 'Full name',
+  email: 'Email address',
+  phone: 'Phone number',
+  location: 'Location',
+  role: 'Role',
+  institute: 'College / University',
+  department: 'Department',
+  batch: 'Batch / Session',
+  degree: 'Degree',
+  education: 'Education',
+  currentSemester: 'Current semester',
+  careerStatus: 'Career status',
+  currentRole: 'Current role',
+  currentCompany: 'Current company',
+  domain: 'Domain',
+  profession: 'Profession',
+  specialization: 'Specialization',
+  yearsExperience: 'Years of experience',
+  companyName: 'Company name',
+  industry: 'Industry',
+  companySize: 'Company size',
+  summary: 'Summary',
+  bio: 'Bio',
+  linkedin: 'LinkedIn',
+  github: 'GitHub',
+  website: 'Website',
+  portfolioUrl: 'Portfolio URL',
+  resumeUrl: 'Resume URL',
+  skills: 'Skills',
+  achievements: 'Achievements',
+  certifications: 'Certifications',
+  aiVisibilityScore: 'Platform score',
+  emailVerified: 'Email verification status',
+}
+
+async function sendAdminEmail({ to, subject, text, html }) {
+  if (!to) return false
+
+  const brevoKey = process.env.BREVO_API_KEY
+  if (brevoKey) {
+    const senderEmail = process.env.SMTP_FROM || process.env.SMTP_USER || 'thekumarnikhil4@gmail.com'
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': brevoKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'JUSTSKILL & Co.', email: senderEmail },
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+        ...(html ? { htmlContent: html } : {}),
+      }),
+    })
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(payload.message || `Brevo error (${res.status})`)
+    }
+    return true
+  }
+
+  const resendKey = process.env.RESEND_API_KEY
+  if (resendKey) {
+    const from = process.env.RESEND_FROM || 'JUSTSKILL <onboarding@resend.dev>'
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ from, to: [to], subject, text, ...(html ? { html } : {}) }),
+    })
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(payload.message || `Resend error (${res.status})`)
+    }
+    return true
+  }
+
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
+    return false
+  }
+
+  const port = Number(SMTP_PORT || 587)
+  const transporter = nodemailer.createTransport({
+    host: SMTP_HOST,
+    port,
+    secure: port === 465,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    auth: { user: SMTP_USER, pass: String(SMTP_PASS).replace(/\s+/g, '') },
+  })
+  await transporter.sendMail({ from: SMTP_FROM || SMTP_USER, to, subject, text, ...(html ? { html } : {}) })
+  return true
+}
+
+function formatChangeValue(field, value) {
+  if (Array.isArray(value)) return value.length ? value.join(', ') : '(cleared)'
+  if (field === 'emailVerified') return value ? 'Verified' : 'Not verified'
+  if (value === undefined || value === null || value === '') return '(cleared)'
+  return String(value)
+}
 
 function adminUserPayload(user) {
   return {
@@ -113,6 +225,12 @@ export async function updateAdminUser(req, res) {
       'summary', 'bio', 'linkedin', 'github', 'website', 'portfolioUrl', 'resumeUrl',
     ]
 
+    const trackedFields = [...stringFields, 'email', 'role', 'careerStatus', 'emailVerified', 'yearsExperience', 'aiVisibilityScore', 'skills', 'achievements', 'certifications']
+    const before = {}
+    for (const field of trackedFields) {
+      before[field] = Array.isArray(user[field]) ? [...user[field]] : user[field]
+    }
+
     for (const field of stringFields) {
       if (Object.hasOwn(req.body, field)) {
         if (typeof req.body[field] !== 'string') {
@@ -199,16 +317,98 @@ export async function updateAdminUser(req, res) {
       user.certifications = list.map((s) => String(s).trim()).filter(Boolean)
     }
 
+    let passwordReset = false
     if (Object.hasOwn(req.body, 'newPassword') && String(req.body.newPassword || '').trim()) {
       const nextPassword = String(req.body.newPassword)
       if (nextPassword.length < 8) {
         return res.status(400).json({ message: 'New password must be at least 8 characters.' })
       }
       user.password = nextPassword
+      passwordReset = true
     }
 
+    const changes = []
+    for (const field of trackedFields) {
+      const prev = before[field]
+      const next = user[field]
+      const changed = Array.isArray(prev) || Array.isArray(next)
+        ? JSON.stringify(prev || []) !== JSON.stringify(next || [])
+        : String(prev ?? '') !== String(next ?? '')
+      if (changed) {
+        changes.push({ label: FIELD_LABELS[field] || field, value: formatChangeValue(field, next) })
+      }
+    }
+    if (passwordReset) {
+      changes.push({ label: 'Password', value: 'Reset by administrator' })
+    }
+
+    const adminNote = String(req.body.adminNote || '').trim().slice(0, 500)
+    const notifyUser = req.body.notifyUser !== false
+
     await user.save()
-    res.json({ user: adminUserPayload(user), message: `${user.name}'s account data has been updated.` })
+
+    if (changes.length > 0 || adminNote) {
+      const changedSummary = changes.length
+        ? `Updated: ${changes.map((c) => c.label).join(', ')}.`
+        : 'Your account details were reviewed and updated by the Admin team.'
+      await Notification.create({
+        user: user._id,
+        title: 'Account Details Updated by Admin',
+        desc: adminNote ? `${changedSummary} Note: ${adminNote}` : changedSummary,
+      }).catch(() => {})
+    }
+
+    let emailSent = false
+    if (notifyUser && user.email && (changes.length > 0 || adminNote)) {
+      const textLines = changes.map((c) => `- ${c.label}: ${c.value}`).join('\n')
+      const htmlRows = changes
+        .map((c) => `<tr><td style="padding:8px 12px;border-bottom:1px solid #e6e4dd;font-weight:600;color:#13161c;">${escapeHtml(c.label)}</td><td style="padding:8px 12px;border-bottom:1px solid #e6e4dd;color:#4a4842;">${escapeHtml(c.value)}</td></tr>`)
+        .join('')
+
+      const subject = 'Your JUSTSKILL & Co. account details have been updated'
+      const text = [
+        `Hi ${user.name},`,
+        '',
+        'The JUSTSKILL & Co. Admin team has updated your account details:',
+        '',
+        textLines || '- Account details reviewed and updated.',
+        ...(adminNote ? ['', `Admin note: ${adminNote}`] : []),
+        '',
+        'If you did not expect this change or need a correction, please reply to this email or contact the JUSTSKILL Admin team.',
+        '',
+        'Regards,',
+        'JUSTSKILL & Co.',
+      ].join('\n')
+
+      const html = `
+        <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#f6f5f0;padding:24px;color:#13161c;">
+          <div style="background:#ffffff;border:1px solid #e6e4dd;border-radius:16px;padding:24px;">
+            <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#f05a28;">JUSTSKILL &amp; Co.</p>
+            <h2 style="margin:0 0 12px;font-size:20px;color:#13161c;">Your account details were updated</h2>
+            <p style="margin:0 0 16px;font-size:14px;line-height:1.5;color:#4a4842;">Hi ${escapeHtml(user.name)}, our administration team has updated the following details on your JUSTSKILL profile:</p>
+            ${htmlRows ? `<table style="width:100%;border-collapse:collapse;background:#faf9f6;border:1px solid #e6e4dd;border-radius:12px;overflow:hidden;font-size:13px;">${htmlRows}</table>` : ''}
+            ${adminNote ? `<div style="margin-top:16px;padding:12px 14px;background:#fff7f3;border:1px solid #f6d3c5;border-radius:12px;font-size:13px;color:#5c3a2c;"><strong>Admin note:</strong> ${escapeHtml(adminNote)}</div>` : ''}
+            <p style="margin:18px 0 0;font-size:13px;color:#6e6c65;">If you did not expect this change or notice any mistake, please contact the JUSTSKILL &amp; Co. Admin team.</p>
+            <p style="margin:16px 0 0;font-size:13px;color:#13161c;">Regards,<br/><strong>JUSTSKILL &amp; Co.</strong></p>
+          </div>
+        </div>
+      `
+
+      try {
+        emailSent = await sendAdminEmail({ to: user.email, subject, text, html })
+      } catch (mailError) {
+        console.error('[admin/update-user] Email send failed:', mailError.message)
+      }
+    }
+
+    let message = `${user.name}'s account data has been updated.`
+    if (notifyUser && (changes.length > 0 || adminNote)) {
+      message = emailSent
+        ? `${user.name}'s account data was updated and an email was sent to ${user.email}.`
+        : `${user.name}'s account data was updated, but the email could not be sent (check Brevo/Resend/SMTP settings).`
+    }
+
+    res.json({ user: adminUserPayload(user), emailSent, changesCount: changes.length, message })
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ message: 'Another account already uses this email address.' })
     if (error.name === 'ValidationError') return res.status(400).json({ message: error.message })
@@ -266,23 +466,13 @@ export async function setAdminVerificationBadge(req, res) {
     }).catch(() => {})
 
     let emailSent = false
-    const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env
-    if (SMTP_HOST && SMTP_USER && SMTP_PASS && user.email) {
+    if (user.email) {
       try {
-        const port = Number(SMTP_PORT || 587)
-        const transporter = nodemailer.createTransport({
-          host: SMTP_HOST,
-          port,
-          secure: port === 465,
-          auth: { user: SMTP_USER, pass: String(SMTP_PASS).replace(/\s+/g, '') },
-        })
-        await transporter.sendMail({
-          from: SMTP_FROM || SMTP_USER,
+        emailSent = await sendAdminEmail({
           to: user.email,
           subject: `Congratulations! You received a JUSTSKILL Verification Badge (${badgeId})`,
           text: `Hi ${user.name},\n\nYou have been awarded a JUSTSKILL Verification Badge by the Admin team.\n\nBadge: ${label}\nBadge ID: ${badgeId}\nMessage: ${customMessage}\n\nYour verified badge is now active on your JUSTSKILL profile.\n\nRegards,\nJUSTSKILL & Co.`,
         })
-        emailSent = true
       } catch (mailError) {
         console.error('[admin/verification-badge] Email send failed:', mailError.message)
       }
@@ -293,7 +483,7 @@ export async function setAdminVerificationBadge(req, res) {
       emailSent,
       message: emailSent
         ? `Verification badge (${badgeId}) granted and emailed to ${user.email}.`
-        : `Verification badge (${badgeId}) granted. (Email not sent — check SMTP settings.)`,
+        : `Verification badge (${badgeId}) granted. (Email not sent — check Brevo/Resend/SMTP settings.)`,
     })
   } catch (error) {
     console.error('[admin/verification-badge] Failed:', error)
@@ -331,23 +521,13 @@ export async function setAdminSkillTestVerification(req, res) {
     }).catch(() => {})
 
     let emailSent = false
-    const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env
-    if (SMTP_HOST && SMTP_USER && SMTP_PASS && user.email) {
+    if (user.email) {
       try {
-        const port = Number(SMTP_PORT || 587)
-        const transporter = nodemailer.createTransport({
-          host: SMTP_HOST,
-          port,
-          secure: port === 465,
-          auth: { user: SMTP_USER, pass: String(SMTP_PASS).replace(/\s+/g, '') },
-        })
-        await transporter.sendMail({
-          from: SMTP_FROM || SMTP_USER,
+        emailSent = await sendAdminEmail({
           to: user.email,
           subject: `JUSTSKILL Skill Verification Badge Granted: ${test.skill} (${badgeId})`,
           text: `Hi ${user.name},\n\nYour JUSTSKILL Skill Test for "${test.skill}" (Score: ${test.score}%) has been verified by the Admin team.\n\nBadge ID: ${badgeId}\nThis verified skill badge is now visible to recruiters in the Recruiter Hub.\n\nRegards,\nJUSTSKILL & Co.`,
         })
-        emailSent = true
       } catch (mailError) {
         console.error('[admin/skill-test-verify] Email send failed:', mailError.message)
       }

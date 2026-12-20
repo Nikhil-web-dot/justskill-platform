@@ -188,6 +188,8 @@ export default function AdminDashboard() {
       portfolioUrl: member.portfolioUrl || '',
       emailVerified: Boolean(member.emailVerified),
       newPassword: '',
+      notifyUser: true,
+      adminNote: '',
     })
     setAmbassadorTestName(member.instituteAmbassador?.testName || '')
     setAmbassadorTestResult(member.instituteAmbassador?.testResult || '')
@@ -211,7 +213,7 @@ export default function AdminDashboard() {
     }
     if (!payload.newPassword?.trim()) delete payload.newPassword
     await manageSelectedUser(`/admin/users/${selectedUser.id}`, 'PATCH', payload)
-    setEditForm((current) => ({ ...current, newPassword: '' }))
+    setEditForm((current) => ({ ...current, newPassword: '', adminNote: '' }))
     setEditingMember(false)
   }
 
@@ -468,6 +470,9 @@ export default function AdminDashboard() {
             </div>
           </div>
 
+          {actionError && <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">{actionError}</p>}
+          {actionMessage && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800">{actionMessage}</p>}
+
           {editingMember && (
             <form onSubmit={submitEditMember} className="mt-6 rounded-2xl border border-[#e6e4dd] bg-[#faf9f6] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6e4dd] pb-3">
@@ -516,6 +521,8 @@ export default function AdminDashboard() {
                 <label className="text-xs font-semibold text-[#3b3933]">Achievements (one per line)<textarea rows={2} name="achievements" value={editForm.achievements || ''} onChange={updateEditField} className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
                 <label className="text-xs font-semibold text-[#3b3933]">Reset password (optional, 8+ chars)<input type="password" name="newPassword" minLength={8} value={editForm.newPassword || ''} onChange={updateEditField} placeholder="Leave blank to keep current password" className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
                 <label className="flex items-center gap-2 self-end pb-2 text-xs font-semibold text-[#3b3933]"><input type="checkbox" name="emailVerified" checked={Boolean(editForm.emailVerified)} onChange={updateEditField} /> Email verified</label>
+                <label className="text-xs font-semibold text-[#3b3933] sm:col-span-2">Admin note for email (optional)<input name="adminNote" maxLength={500} value={editForm.adminNote || ''} onChange={updateEditField} placeholder="e.g. Updated your university and degree per your verification document." className="mt-1 w-full rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs font-normal" /></label>
+                <label className="flex items-center gap-2 text-xs font-semibold text-[#146c43] sm:col-span-2"><input type="checkbox" name="notifyUser" checked={editForm.notifyUser !== false} onChange={updateEditField} /> Send update email notification to user</label>
               </div>
             </form>
           )}
