@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
-import { INDIAN_DEPARTMENTS, INDIAN_INSTITUTIONS } from '../data/indianInstitutions'
+import { INDIAN_DEGREES, INDIAN_DEPARTMENTS, INDIAN_INSTITUTIONS, SESSION_BATCHES } from '../data/indianInstitutions'
 
 function SearchableDropdown({
   id,
@@ -152,6 +152,57 @@ export function DepartmentPicker({
       onChange={onChange}
       options={INDIAN_DEPARTMENTS}
       placeholder="Search department (e.g. CSE, ECE, MBA, Law...)"
+      required={required}
+      className={className}
+      labelClassName={labelClassName}
+    />
+  )
+}
+
+export function DegreePicker({
+  value,
+  onChange,
+  className = '',
+  labelClassName = '',
+  required = false,
+  id = 'degree',
+  name = 'degree',
+}) {
+  return (
+    <SearchableDropdown
+      id={id}
+      name={name}
+      label="Degree"
+      value={value}
+      onChange={onChange}
+      options={INDIAN_DEGREES}
+      placeholder="Search degree (e.g. B.Tech, MBA, MBBS, LL.B...)"
+      required={required}
+      className={className}
+      labelClassName={labelClassName}
+    />
+  )
+}
+
+export function SessionBatchPicker({
+  value,
+  onChange,
+  className = '',
+  labelClassName = '',
+  required = false,
+  id = 'batch',
+  name = 'batch',
+  label = 'Batch / Session (Start - End)',
+}) {
+  return (
+    <SearchableDropdown
+      id={id}
+      name={name}
+      label={label}
+      value={value}
+      onChange={onChange}
+      options={SESSION_BATCHES}
+      placeholder="e.g. 2023-2027"
       required={required}
       className={className}
       labelClassName={labelClassName}

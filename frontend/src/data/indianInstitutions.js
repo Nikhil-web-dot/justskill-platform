@@ -176,4 +176,78 @@ export const INDIAN_DEPARTMENTS = [
   'Computer Applications (BCA / MCA)',
 ].sort((a, b) => a.localeCompare(b, 'en-IN'))
 
-export const BATCH_YEARS = Array.from({ length: 22 }, (_, i) => String(2030 - i))
+export const INDIAN_DEGREES = [
+  'B.Tech (Bachelor of Technology)',
+  'B.E. (Bachelor of Engineering)',
+  'B.Sc (Bachelor of Science)',
+  'B.Sc (Hons.)',
+  'B.Com (Bachelor of Commerce)',
+  'B.Com (Hons.)',
+  'B.A. (Bachelor of Arts)',
+  'B.A. (Hons.)',
+  'BBA (Bachelor of Business Administration)',
+  'BMS (Bachelor of Management Studies)',
+  'BCA (Bachelor of Computer Applications)',
+  'B.Arch (Bachelor of Architecture)',
+  'B.Plan (Bachelor of Planning)',
+  'B.Des (Bachelor of Design)',
+  'B.F.Tech (Bachelor of Fashion Technology)',
+  'B.Pharm (Bachelor of Pharmacy)',
+  'Pharm.D (Doctor of Pharmacy)',
+  'B.Ed (Bachelor of Education)',
+  'LL.B (Bachelor of Laws)',
+  'B.A. LL.B (Hons.)',
+  'BBA LL.B (Hons.)',
+  'B.Com LL.B (Hons.)',
+  'B.Tech LL.B',
+  'MBBS (Bachelor of Medicine & Surgery)',
+  'BDS (Bachelor of Dental Surgery)',
+  'BAMS (Ayurvedic Medicine & Surgery)',
+  'BHMS (Homeopathic Medicine & Surgery)',
+  'B.Sc Nursing',
+  'BPT (Bachelor of Physiotherapy)',
+  'B.V.Sc & A.H. (Veterinary Science)',
+  'B.Stat (Bachelor of Statistics)',
+  'B.Math (Bachelor of Mathematics)',
+  'M.Tech (Master of Technology)',
+  'M.E. (Master of Engineering)',
+  'M.Sc (Master of Science)',
+  'M.Com (Master of Commerce)',
+  'M.A. (Master of Arts)',
+  'MBA (Master of Business Administration)',
+  'PGDM (Post Graduate Diploma in Management)',
+  'Executive MBA',
+  'MCA (Master of Computer Applications)',
+  'M.Arch (Master of Architecture)',
+  'M.Plan (Master of Planning)',
+  'M.Des (Master of Design)',
+  'M.Pharm (Master of Pharmacy)',
+  'M.Ed (Master of Education)',
+  'LL.M (Master of Laws)',
+  'MD (Doctor of Medicine)',
+  'MS (Master of Surgery)',
+  'MDS (Master of Dental Surgery)',
+  'M.Stat (Master of Statistics)',
+  'M.Math (Master of Mathematics)',
+  'Integrated B.Tech + M.Tech (5-Year Dual Degree)',
+  'Integrated M.Sc (5-Year)',
+  'Integrated BS-MS (Dual Degree)',
+  'Integrated MBA (5-Year)',
+  'Ph.D (Doctor of Philosophy)',
+  'Post-Doctoral Fellowship',
+  'Diploma in Engineering / Polytechnic',
+  'PG Diploma',
+]
+
+export const SESSION_BATCHES = (() => {
+  const sessions = []
+  for (let start = 2027; start >= 2010; start--) {
+    sessions.push(`${start}-${start + 4}`)
+    sessions.push(`${start}-${start + 3}`)
+    sessions.push(`${start}-${start + 2}`)
+    sessions.push(`${start}-${start + 5}`)
+  }
+  return [...new Set(sessions)]
+})()
+
+export const BATCH_YEARS = SESSION_BATCHES
