@@ -30,6 +30,7 @@ import Login from "./pages/Login";
 
 // 6 Role-Based Portals
 import StudentDashboard from "./pages/StudentDashboard";
+import FacultyDashboard from "./pages/FacultyDashboard";
 import ProfessionalDashboard from "./pages/ProfessionalDashboard";
 import CompanyDashboard from "./pages/CompanyDashboard";
 import ConsultantDashboard from "./pages/ConsultantDashboard";
@@ -135,8 +136,8 @@ function App() {
               <Route path="/portal/student/:section" element={<ProtectedRoute allowedRoles={['student', 'candidate', 'admin']}><StudentDashboard /></ProtectedRoute>} />
               <Route path="/portal/candidate" element={<ProtectedRoute allowedRoles={['student', 'candidate', 'admin']}><StudentDashboard /></ProtectedRoute>} />
               <Route path="/portal/candidate/:section" element={<ProtectedRoute allowedRoles={['student', 'candidate', 'admin']}><StudentDashboard /></ProtectedRoute>} />
-              <Route path="/portal/faculty" element={<ProtectedRoute allowedRoles={['faculty', 'admin']}><StudentDashboard /></ProtectedRoute>} />
-              <Route path="/portal/faculty/:section" element={<ProtectedRoute allowedRoles={['faculty', 'admin']}><StudentDashboard /></ProtectedRoute>} />
+              <Route path="/portal/faculty" element={<ProtectedRoute allowedRoles={['faculty', 'admin']}><FacultyDashboard /></ProtectedRoute>} />
+              <Route path="/portal/faculty/:section" element={<ProtectedRoute allowedRoles={['faculty', 'admin']}><FacultyDashboard /></ProtectedRoute>} />
               <Route path="/portal/professional" element={<ProtectedRoute allowedRoles={['professional', 'freelancer', 'admin']}><ProfessionalDashboard /></ProtectedRoute>} />
               <Route path="/portal/professional/:section" element={<ProtectedRoute allowedRoles={['professional', 'freelancer', 'admin']}><ProfessionalDashboard /></ProtectedRoute>} />
               <Route path="/portal/freelancer" element={<ProtectedRoute allowedRoles={['professional', 'freelancer', 'admin']}><ProfessionalDashboard /></ProtectedRoute>} />

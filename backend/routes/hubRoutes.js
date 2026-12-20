@@ -3,6 +3,7 @@ import { protect } from '../middleware/auth.js'
 import { isCloudinaryConfigured, uploadToCloudinary } from '../utils/cloudinary.js'
 import FeedPost from '../models/FeedPost.js'
 import PortalMessage from '../models/PortalMessage.js'
+import Notification from '../models/Notification.js'
 import User from '../models/User.js'
 
 const router = Router()
@@ -394,6 +395,38 @@ router.post('/messages', protect, async (req, res) => {
     res.status(201).json({ message: msg })
   } catch (err) {
     res.status(500).json({ message: 'Could not send message.' })
+  }
+})
+
+// Faculty endorse student skills
+router.post('/endorse/:studentId', protect, async (req, res) => {
+  try {
+    if (!['faculty', 'admin'].includes(req.user.role)) {
+      return res.status(403).json({ message: 'Faculty access required.' })
+    }
+    const student = await User.findById(req.params.studentId)
+    if (!student) return res.status(404).json({ message: 'Student not found.' })
+    const badgeId = `JS-FAC-${Date.now().toString(36).toUpperCase()}`
+    student.verificationBadge = {
+      verified: true,
+      badgeId,
+      label: `Endorsed by ${req.user.name}`,
+      message: `Skills endorsed by faculty member ${req.user.name}.`,
+      grantedAt: new Date(),
+    }
+    await student.save()
+    await Notification.create({
+      user: student._id,
+      title: `Skills Endorsed by ${req.user.name}`,
+      desc: `Faculty endorsement (${badgeId}) added to your verified record for recruiters.`,
+    }).catch(() => {})
+    res.json({
+      studentId: String(student._id),
+      badgeId,
+      message: `Endorsed ${student.name}'s skills (${badgeId}).`,
+    })
+  } catch (err) {
+    res.status(500).json({ message: 'Could not endorse student.' })
   }
 })
 
