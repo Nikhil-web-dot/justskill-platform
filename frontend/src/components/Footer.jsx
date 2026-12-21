@@ -4,7 +4,7 @@ import siteLogo from '../assets/LOGO.svg';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-indigo-500/20 bg-[#050711] text-slate-400 pt-16 pb-12">
+    <footer className="border-t border-white/10 bg-[#13161c] text-[#b2b5be] pt-14 pb-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Links Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 pb-12 border-b border-white/10">
@@ -58,45 +58,43 @@ export default function Footer() {
 
           {/* Services Col */}
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-900 font-bold mb-4">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-white font-bold mb-4">
               Services
             </h4>
-            <ul className="space-y-2.5 text-xs text-slate-600">
-              <li><Link to="/services/business-consulting" className="hover:text-indigo-600 transition-colors">Business Consulting</Link></li>
-              <li><Link to="/services/legal-consulting" className="hover:text-indigo-600 transition-colors">Legal Consulting</Link></li>
-              <li><Link to="/services/technology-consulting" className="hover:text-indigo-600 transition-colors">Technology Consulting</Link></li>
-              <li><Link to="/services/marketing-consulting" className="hover:text-indigo-600 transition-colors">Marketing Consulting</Link></li>
-              <li><Link to="/services/hr-consulting" className="hover:text-indigo-600 transition-colors">HR & Recruitment</Link></li>
-              <li><Link to="/services/career-consulting" className="hover:text-indigo-600 transition-colors">Career Consulting</Link></li>
+            <ul className="space-y-2.5 text-xs text-[#b2b5be]">
+              <li><Link to="/services/business-consulting" className="hover:text-[#f05a28] transition-colors">Business Consulting</Link></li>
+              <li><Link to="/services/legal-consulting" className="hover:text-[#f05a28] transition-colors">Legal Consulting</Link></li>
+              <li><Link to="/services/technology-consulting" className="hover:text-[#f05a28] transition-colors">Technology Consulting</Link></li>
+              <li><Link to="/services/marketing-consulting" className="hover:text-[#f05a28] transition-colors">Marketing Consulting</Link></li>
+              <li><Link to="/services/hr-consulting" className="hover:text-[#f05a28] transition-colors">HR & Recruitment</Link></li>
+              <li><Link to="/services/career-consulting" className="hover:text-[#f05a28] transition-colors">Career Consulting</Link></li>
             </ul>
           </div>
 
           {/* Opportunities Col */}
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-900 font-bold mb-4">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-white font-bold mb-4">
               Opportunities
             </h4>
-            <ul className="space-y-2.5 text-xs text-slate-600">
-              <li><Link to="/internships" className="hover:text-indigo-600 transition-colors">Internships (14 Fields)</Link></li>
-              <li><Link to="/jobs" className="hover:text-indigo-600 transition-colors">Jobs & Hiring</Link></li>
-              <li><Link to="/hackathons" className="hover:text-indigo-600 transition-colors">Hackathons & Sprints</Link></li>
-              <li><Link to="/opportunities" className="hover:text-indigo-600 transition-colors">Competitions</Link></li>
-              <li><Link to="/opportunities" className="hover:text-indigo-600 transition-colors">Workshops</Link></li>
-              <li><Link to="/opportunities" className="hover:text-indigo-600 transition-colors">Industry Projects</Link></li>
+            <ul className="space-y-2.5 text-xs text-[#b2b5be]">
+              <li><Link to="/register" className="hover:text-[#f05a28] transition-colors">Explore Opportunities</Link></li>
+              <li><Link to="/internships" className="hover:text-[#f05a28] transition-colors">Internships</Link></li>
+              <li><Link to="/jobs" className="hover:text-[#f05a28] transition-colors">Jobs & Hiring</Link></li>
+              <li><Link to="/hackathons" className="hover:text-[#f05a28] transition-colors">Hackathons & Sprints</Link></li>
             </ul>
           </div>
 
           {/* Resources & Legal Col */}
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-slate-900 font-bold mb-4">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-white font-bold mb-4">
               Resources & Tools
             </h4>
-            <ul className="space-y-2.5 text-xs text-slate-600">
-              <li><Link to="/insights" className="hover:text-indigo-600 transition-colors">JUSTSKILL Insights</Link></li>
-              <li><Link to="/resume-builder" className="hover:text-indigo-600 transition-colors">ATS Resume Builder</Link></li>
-              <li><Link to="/skills" className="hover:text-indigo-600 transition-colors">JUSTSKILL Score</Link></li>
-              <li><Link to="/verify" className="hover:text-indigo-600 transition-colors">Verify Certificates</Link></li>
-              <li><Link to="/about" className="hover:text-indigo-600 transition-colors">Privacy & Terms</Link></li>
+            <ul className="space-y-2.5 text-xs text-[#b2b5be]">
+              <li><Link to="/insights" className="hover:text-[#f05a28] transition-colors">JUSTSKILL Insights</Link></li>
+              <li><Link to="/resume-builder" className="hover:text-[#f05a28] transition-colors">ATS Resume Builder</Link></li>
+              <li><Link to="/skills" className="hover:text-[#f05a28] transition-colors">JUSTSKILL Score</Link></li>
+              <li><Link to="/verify" className="hover:text-[#f05a28] transition-colors">Verify Certificates</Link></li>
+              <li><Link to="/about" className="hover:text-[#f05a28] transition-colors">Privacy & Terms</Link></li>
             </ul>
           </div>
         </div>

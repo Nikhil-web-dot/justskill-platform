@@ -1,6 +1,37 @@
 import Consultation from '../models/Consultation.js'
 import CareerSession from '../models/CareerSession.js'
+import User from '../models/User.js'
 import mongoose from 'mongoose'
+
+export async function listPublicConsultants(req, res) {
+  try {
+    const consultants = await User.find({ role: 'consultant', isBlocked: { $ne: true } })
+      .select('name profilePhoto specialization profession domain yearsExperience skills summary bio location institute verificationBadge')
+      .sort({ 'verificationBadge.verified': -1, createdAt: -1 })
+      .limit(100)
+      .lean()
+
+    res.json({
+      consultants: consultants.map((c) => ({
+        id: String(c._id),
+        name: c.name,
+        profilePhoto: c.profilePhoto || '',
+        specialization: c.specialization || c.domain || c.profession || 'Advisory',
+        profession: c.profession || '',
+        domain: c.domain || '',
+        yearsExperience: c.yearsExperience ?? null,
+        skills: Array.isArray(c.skills) ? c.skills : [],
+        summary: c.summary || c.bio || '',
+        location: c.location || '',
+        institute: c.institute || '',
+        verified: Boolean(c.verificationBadge?.verified),
+      })),
+    })
+  } catch (err) {
+    console.error('[consultations/consultants] Could not load consultants:', err)
+    res.status(500).json({ message: 'Could not load consultants.' })
+  }
+}
 
 export async function createStudentConsultation(req, res) {
   const { sessionId, description } = req.body || {}

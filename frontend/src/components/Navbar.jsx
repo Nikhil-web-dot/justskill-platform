@@ -185,7 +185,7 @@ export default function Navbar() {
           rounded-full
           px-3 sm:px-5 lg:px-6
           py-2.5
-          bg-black/95
+          bg-[#13161c]/95
           backdrop-blur-xl
           border border-white/10
           shadow-xl shadow-slate-900/5
@@ -904,10 +904,10 @@ export default function Navbar() {
               CONSULTING CTA
           ================================================= */}
           {!isPortal && <Link
-            to="/consultants"
-            className="hidden sm:flex items-center gap-1 px-3 xl:px-4 py-2 rounded-full text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition-all hover:scale-105 shrink-0 whitespace-nowrap"
+            to="/register"
+            className="hidden sm:flex items-center gap-1 px-3 xl:px-4 py-2 rounded-full text-xs font-bold text-white bg-[#f05a28] hover:bg-[#d94d1f] transition-all shrink-0 whitespace-nowrap"
           >
-            <span>Get Consulting</span>
+            <span>Get Started</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>}
 
