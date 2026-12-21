@@ -78,11 +78,6 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Copy */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-[#d4d6dd]">
-                <span className="h-2 w-2 rounded-full bg-[#f05a28]" />
-                <span>JUSTSKILL &amp; Co. · Verified Career Infrastructure</span>
-              </div>
-
               <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-white">
                 Real Skills. <br />
                 <span className="text-[#f05a28]">Verified Work.</span> <br />
@@ -397,10 +392,6 @@ export default function Home() {
         <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="rounded-3xl border border-[#e6e4dd] bg-white p-8 shadow-sm flex flex-col justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#e6e4dd] bg-[#faf9f6] px-3 py-1 text-xs font-semibold text-[#4a4842] mb-4">
-                <FileText className="w-3.5 h-3.5 text-[#f05a28]" />
-                <span>AI Resume Builder</span>
-              </div>
               <h3 className="font-heading text-2xl font-bold text-[#13161c]">
                 Build an ATS-friendly resume from your real record
               </h3>
@@ -421,10 +412,6 @@ export default function Home() {
 
           <div className="rounded-3xl border border-[#e6e4dd] bg-[#13161c] p-8 text-white shadow-sm flex flex-col justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-[#d4d6dd] mb-4">
-                <Brain className="w-3.5 h-3.5 text-[#f05a28]" />
-                <span>Verified Skill Score</span>
-              </div>
               <h3 className="font-heading text-2xl font-bold text-white">
                 Show proof of work instead of plain claims
               </h3>
@@ -476,10 +463,9 @@ export default function Home() {
               </div>
 
               <div className="lg:col-span-8 space-y-4">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#e6e4dd] bg-[#faf9f6] px-3 py-1 text-xs font-semibold text-[#4a4842]">
-                  <Compass className="w-3.5 h-3.5 text-[#f05a28]" />
-                  <span>Founder&apos;s Perspective</span>
-                </div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#f05a28]">
+                  Founder&apos;s Perspective
+                </p>
                 <blockquote className="border-l-4 border-[#f05a28] pl-5 font-heading text-xl sm:text-2xl font-medium leading-relaxed text-[#13161c]">
                   &ldquo;Skills become meaningful only when they translate into real opportunities. JUSTSKILL &amp; Co. was built to close the gap between ambition and verified demand.&rdquo;
                 </blockquote>

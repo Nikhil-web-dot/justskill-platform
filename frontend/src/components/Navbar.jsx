@@ -286,83 +286,29 @@ export default function Navbar() {
               <div className="absolute top-full left-1/2 -translate-x-1/2 w-84 pt-3 animate-in fade-in slide-in-from-top-2 duration-150">
                 <div className="p-3.5 rounded-3xl bg-white border border-slate-200 shadow-2xl shadow-slate-900/10">
 
-                  <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-indigo-600 font-bold border-b border-slate-100 pb-2 flex items-center justify-between">
-                    <span>6 Consulting Practices</span>
+                  <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#f05a28] font-bold border-b border-slate-100 pb-2 flex items-center justify-between">
+                    <span>Consulting Services</span>
                     <span className="text-slate-400 font-normal">
-                      Expert Advisory
+                      2 Core Areas
                     </span>
                   </div>
 
                   <div className="mt-2 space-y-1">
 
                     <Link
-                      to="/services/business-consulting"
+                      to="/services/career-consulting"
                       className="flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition-all group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                        <TrendingUp className="w-4 h-4" />
+                      <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center text-[#f05a28] shrink-0 group-hover:bg-[#f05a28] group-hover:text-white transition-colors">
+                        <GraduationCap className="w-4 h-4" />
                       </div>
 
                       <div>
-                        <div className="font-semibold text-xs text-slate-900 group-hover:text-indigo-600">
-                          Business Consulting
+                        <div className="font-semibold text-xs text-slate-900 group-hover:text-[#f05a28]">
+                          1:1 Career Consulting
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Strategy, planning &amp; venture scaling
-                        </div>
-                      </div>
-                    </Link>
-
-                    <Link
-                      to="/services/legal-consulting"
-                      className="flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition-all group"
-                    >
-                      <div className="w-8 h-8 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0 group-hover:bg-purple-600 group-hover:text-white transition-colors">
-                        <Scale className="w-4 h-4" />
-                      </div>
-
-                      <div>
-                        <div className="font-semibold text-xs text-slate-900 group-hover:text-purple-600">
-                          Legal Consulting
-                        </div>
-                        <div className="text-[11px] text-slate-500">
-                          Contracts, compliance &amp; IP advisory
-                        </div>
-                      </div>
-                    </Link>
-
-                    <Link
-                      to="/services/technology-consulting"
-                      className="flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition-all group"
-                    >
-                      <div className="w-8 h-8 rounded-xl bg-cyan-50 flex items-center justify-center text-cyan-600 shrink-0 group-hover:bg-cyan-600 group-hover:text-white transition-colors">
-                        <Cpu className="w-4 h-4" />
-                      </div>
-
-                      <div>
-                        <div className="font-semibold text-xs text-slate-900 group-hover:text-cyan-600">
-                          Technology Consulting
-                        </div>
-                        <div className="text-[11px] text-slate-500">
-                          AI/ML, Cloud, IoT &amp; Software Systems
-                        </div>
-                      </div>
-                    </Link>
-
-                    <Link
-                      to="/services/marketing-consulting"
-                      className="flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition-all group"
-                    >
-                      <div className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
-                        <BarChart3 className="w-4 h-4" />
-                      </div>
-
-                      <div>
-                        <div className="font-semibold text-xs text-slate-900 group-hover:text-emerald-600">
-                          Marketing &amp; Search Engineering™
-                        </div>
-                        <div className="text-[11px] text-slate-500">
-                          AI search visibility &amp; brand growth
+                          1:1 coaching, resumes &amp; interview prep
                         </div>
                       </div>
                     </Link>
@@ -371,34 +317,16 @@ export default function Navbar() {
                       to="/services/hr-consulting"
                       className="flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition-all group"
                     >
-                      <div className="w-8 h-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                      <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center text-[#f05a28] shrink-0 group-hover:bg-[#f05a28] group-hover:text-white transition-colors">
                         <Users className="w-4 h-4" />
                       </div>
 
                       <div>
-                        <div className="font-semibold text-xs text-slate-900 group-hover:text-amber-600">
+                        <div className="font-semibold text-xs text-slate-900 group-hover:text-[#f05a28]">
                           HR &amp; Recruitment
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Talent acquisition &amp; upskilling design
-                        </div>
-                      </div>
-                    </Link>
-
-                    <Link
-                      to="/services/career-consulting"
-                      className="flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition-all group"
-                    >
-                      <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                        <GraduationCap className="w-4 h-4" />
-                      </div>
-
-                      <div>
-                        <div className="font-semibold text-xs text-slate-900 group-hover:text-blue-600">
-                          Career Consulting
-                        </div>
-                        <div className="text-[11px] text-slate-500">
-                          1:1 coaching, resumes &amp; interview prep
+                          Talent acquisition &amp; hiring frameworks
                         </div>
                       </div>
                     </Link>
@@ -409,9 +337,9 @@ export default function Navbar() {
 
                   <Link
                     to="/services"
-                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-xs font-semibold text-indigo-600 transition-colors"
+                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 hover:bg-orange-50 text-xs font-semibold text-[#f05a28] transition-colors"
                   >
-                    <span>Explore All Consulting Practices</span>
+                    <span>Explore Consulting Services</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
 
@@ -605,7 +533,7 @@ export default function Navbar() {
           </div>
 
           {/* =================================================
-              COMPANIES & CONSULTANTS & RESOURCES
+              COMPANIES & CONSULTANTS
           ================================================= */}
           <NavLink to="/companies" className={navLinkClass}>
             Companies
@@ -613,10 +541,6 @@ export default function Navbar() {
 
           <NavLink to="/consultants" className={navLinkClass}>
             Consultants
-          </NavLink>
-
-          <NavLink to="/resources" className={navLinkClass}>
-            Resources
           </NavLink>
 
           {/* =================================================
@@ -955,36 +879,16 @@ export default function Navbar() {
             )}
 
             {/* SERVICES */}
-            <div className="pt-2 text-[10px] font-mono uppercase text-indigo-600 font-bold">
+            <div className="pt-2 text-[10px] font-mono uppercase text-[#f05a28] font-bold">
               Services &amp; Consulting
             </div>
 
-            <Link to="/services" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
-              All 6 Practices
+            <Link to="/services/career-consulting" className="pl-2 py-1 text-xs text-slate-600 hover:text-[#f05a28]">
+              1:1 Career Consulting
             </Link>
 
-            <Link to="/services/business-consulting" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
-              Business Consulting
-            </Link>
-
-            <Link to="/services/legal-consulting" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
-              Legal Consulting
-            </Link>
-
-            <Link to="/services/technology-consulting" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
-              Technology Consulting
-            </Link>
-
-            <Link to="/services/marketing-consulting" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
-              Marketing Consulting
-            </Link>
-
-            <Link to="/services/hr-consulting" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
+            <Link to="/services/hr-consulting" className="pl-2 py-1 text-xs text-slate-600 hover:text-[#f05a28]">
               HR &amp; Recruitment
-            </Link>
-
-            <Link to="/services/career-consulting" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
-              Career Mentorship
             </Link>
 
             {/* OPPORTUNITIES */}
@@ -1034,15 +938,11 @@ export default function Navbar() {
               Companies
             </Link>
 
-            <Link to="/consultants" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
+            <Link to="/consultants" className="pl-2 py-1 text-xs text-slate-600 hover:text-[#f05a28]">
               Consultants
             </Link>
 
-            <Link to="/resources" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
-              Resources
-            </Link>
-
-            <Link to="/skills" className="pl-2 py-1 text-xs text-slate-600 hover:text-indigo-600">
+            <Link to="/skills" className="pl-2 py-1 text-xs text-slate-600 hover:text-[#f05a28]">
               JUSTSKILL Score Calculator
             </Link>
 

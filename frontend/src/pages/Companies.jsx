@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, Briefcase, MapPin, ShieldCheck, ArrowRight, Search, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Briefcase, CheckCircle2, MapPin, Search, Users } from 'lucide-react';
 import { fetchCompanyOpportunities } from '../utils/opportunityApi';
 
 export default function Companies() {
@@ -42,7 +42,9 @@ export default function Companies() {
           size: 'Verified Partner',
           verified: true,
           openRoles: 1,
-          focus: opp.description ? opp.description.slice(0, 120) : 'Actively hiring verified talent through JUSTSKILL & Co.',
+          focus: opp.description
+            ? opp.description.slice(0, 140)
+            : 'Actively hiring verified talent through JUSTSKILL & Co.',
         });
       }
     }
@@ -58,102 +60,129 @@ export default function Companies() {
   }, [opportunities, query]);
 
   return (
-    <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 bg-[#07080f] text-slate-100">
-      <div className="mx-auto max-w-6xl">
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-pill-cyan mb-4 text-xs font-mono">
-            <Building2 className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Verified Employer Network</span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-heading font-extrabold text-white">
-            Hiring <span className="text-gradient-cyan">Companies &amp; Partners.</span>
-          </h1>
-          <p className="mt-4 text-sm sm:text-base text-slate-300">
-            Explore verified organizations recruiting students, professionals, and specialized consultants across the JUSTSKILL &amp; Co. ecosystem.
-          </p>
+    <div className="min-h-screen bg-[#f6f5f0] text-[#13161c]">
+      {/* Charcoal Header */}
+      <section className="relative overflow-hidden bg-[#13161c] pt-28 pb-14 px-4 sm:px-6 lg:px-8 text-white">
+        <svg
+          className="pointer-events-none absolute -bottom-28 -right-24 h-80 w-80 opacity-30"
+          viewBox="0 0 320 320"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="210" cy="210" r="55" stroke="#f05a28" strokeWidth="1.5" />
+          <circle cx="210" cy="210" r="95" stroke="#f05a28" strokeWidth="1.2" strokeOpacity="0.65" />
+          <circle cx="210" cy="210" r="135" stroke="#f05a28" strokeWidth="1" strokeOpacity="0.35" />
+        </svg>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <div className="relative w-full sm:w-96">
-              <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search companies, industries, or locations..."
-                className="w-full pl-11 pr-4 py-3 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400"
-              />
-            </div>
-            <Link
-              to="/portal/company"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold text-black bg-cyan-400 hover:bg-cyan-300 transition-colors"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>Employer Portal</span>
-            </Link>
+        <div className="mx-auto max-w-6xl relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <h1 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight">
+              Hiring Companies
+            </h1>
+            <p className="mt-3 text-sm sm:text-base text-[#b2b5be]">
+              Verified organizations recruiting students and professionals across JUSTSKILL &amp; Co.
+            </p>
+          </div>
+
+          <Link
+            to="/register"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#f05a28] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#d94d1f] shrink-0"
+          >
+            <span>Register as Company</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12">
+        <div className="mb-8 rounded-2xl border border-[#e6e4dd] bg-white p-2 shadow-sm">
+          <div className="relative">
+            <Search className="w-4 h-4 text-[#8c8a82] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search companies, industries, or locations..."
+              className="w-full rounded-xl bg-[#f6f5f0] pl-10 pr-4 py-2.5 text-sm text-[#13161c] placeholder:text-[#8c8a82] focus:border-[#f05a28] focus:bg-white focus:outline-none border border-transparent"
+            />
           </div>
         </div>
 
         {loading ? (
-          <div className="p-10 rounded-3xl bg-[#0c0e1e] border border-white/10 text-center text-sm text-slate-400">
+          <div className="rounded-3xl border border-[#e6e4dd] bg-white p-12 text-center text-sm text-[#6e6c65] shadow-sm">
             Loading verified companies...
           </div>
         ) : companies.length === 0 ? (
-          <div className="p-10 rounded-3xl bg-[#0c0e1e] border border-white/10 text-center space-y-2">
-            <p className="text-sm font-semibold text-white">No partner companies listed yet</p>
-            <p className="text-xs text-slate-400">Companies with active postings will appear here automatically.</p>
+          <div className="rounded-3xl border border-[#e6e4dd] bg-white p-12 text-center shadow-sm space-y-3">
+            <h2 className="font-heading text-xl font-bold text-[#13161c]">
+              No partner companies listed yet
+            </h2>
+            <p className="text-sm text-[#6e6c65] max-w-md mx-auto">
+              Companies with active job or internship postings will appear here automatically.
+            </p>
+            <div className="pt-2">
+              <Link
+                to="/register"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#f05a28] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#d94d1f]"
+              >
+                <span>Create Company Account</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {companies.map((company) => (
-            <div
-              key={company.name}
-              className="p-7 rounded-3xl bg-[#0c0e1e] border border-white/10 hover:border-cyan-500/40 transition-all flex flex-col justify-between gap-5"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-xl font-heading font-bold text-white">{company.name}</h2>
-                      {company.verified && (
-                        <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" title="Verified Company" />
-                      )}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {companies.map((company) => (
+              <div
+                key={company.name}
+                className="rounded-3xl border border-[#e6e4dd] bg-white p-7 shadow-sm flex flex-col justify-between gap-5"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="font-heading text-xl font-bold text-[#13161c]">{company.name}</h2>
+                        {company.verified && (
+                          <CheckCircle2 className="w-4 h-4 text-[#146c43] shrink-0" title="Verified Company" />
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs font-semibold text-[#f05a28]">{company.industry}</p>
                     </div>
-                    <p className="text-xs font-mono text-cyan-400 mt-1">{company.industry}</p>
+                    <span className="shrink-0 rounded-full bg-[#fff1ec] px-3 py-1 text-xs font-bold text-[#f05a28]">
+                      {company.openRoles} Open {company.openRoles === 1 ? 'Role' : 'Roles'}
+                    </span>
                   </div>
-                  <span className="px-3 py-1 rounded-full text-xs font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 shrink-0">
-                    {company.openRoles} Open {company.openRoles === 1 ? 'Role' : 'Roles'}
-                  </span>
+
+                  <p className="mt-4 text-sm leading-relaxed text-[#6e6c65]">{company.focus}</p>
                 </div>
 
-                <p className="mt-4 text-sm text-slate-300 leading-relaxed">{company.focus}</p>
-              </div>
+                <div className="pt-4 border-t border-[#efede6] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6e6c65]">
+                  <div className="flex items-center gap-4">
+                    <span className="inline-flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5" />
+                      {company.location}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5" />
+                      {company.size}
+                    </span>
+                  </div>
 
-              <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-                <div className="flex items-center gap-4">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                    {company.location}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-slate-400" />
-                    {company.size}
-                  </span>
+                  <Link
+                    to="/register"
+                    className="inline-flex items-center gap-1.5 font-bold text-[#f05a28] hover:text-[#d94d1f]"
+                  >
+                    <Briefcase className="w-3.5 h-3.5" />
+                    <span>Explore Opportunities</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
-
-                <Link
-                  to={`/opportunities?search=${encodeURIComponent(company.name)}`}
-                  className="inline-flex items-center gap-1.5 font-semibold text-cyan-400 hover:text-cyan-300"
-                >
-                  <Briefcase className="w-3.5 h-3.5" />
-                  <span>View Opportunities</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

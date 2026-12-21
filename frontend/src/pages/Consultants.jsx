@@ -61,10 +61,6 @@ export default function Consultants() {
 
         <div className="mx-auto max-w-6xl relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-xs font-medium text-[#d4d6dd] mb-4">
-              <UserCheck className="w-3.5 h-3.5 text-[#f05a28]" />
-              <span>Consultant Directory</span>
-            </div>
             <h1 className="font-heading text-3xl sm:text-5xl font-bold tracking-tight">
               Registered Consultants
             </h1>

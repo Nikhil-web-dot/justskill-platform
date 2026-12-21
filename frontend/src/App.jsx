@@ -20,7 +20,6 @@ import Hackathons from "./pages/Hackathons";
 import HackathonDetail from "./pages/HackathonDetail";
 import Consultants from "./pages/Consultants";
 import Companies from "./pages/Companies";
-import Resources from "./pages/Resources";
 import Skills from "./pages/Skills";
 import ResumeBuilder from "./pages/ResumeBuilder";
 import CertificateVerify from "./pages/CertificateVerify";
@@ -122,7 +121,6 @@ function App() {
               <Route path="/verify/:certId" element={<CertificateVerify />} />
 
               {/* Knowledge & Contact */}
-              <Route path="/resources" element={<Resources />} />
               <Route path="/insights" element={<Insights />} />
               <Route path="/blog" element={<Insights />} />
               <Route path="/contact" element={<Contact />} />

@@ -62,12 +62,8 @@ export default function Footer() {
               Services
             </h4>
             <ul className="space-y-2.5 text-xs text-[#b2b5be]">
-              <li><Link to="/services/business-consulting" className="hover:text-[#f05a28] transition-colors">Business Consulting</Link></li>
-              <li><Link to="/services/legal-consulting" className="hover:text-[#f05a28] transition-colors">Legal Consulting</Link></li>
-              <li><Link to="/services/technology-consulting" className="hover:text-[#f05a28] transition-colors">Technology Consulting</Link></li>
-              <li><Link to="/services/marketing-consulting" className="hover:text-[#f05a28] transition-colors">Marketing Consulting</Link></li>
-              <li><Link to="/services/hr-consulting" className="hover:text-[#f05a28] transition-colors">HR & Recruitment</Link></li>
-              <li><Link to="/services/career-consulting" className="hover:text-[#f05a28] transition-colors">Career Consulting</Link></li>
+              <li><Link to="/services/career-consulting" className="hover:text-[#f05a28] transition-colors">1:1 Career Consulting</Link></li>
+              <li><Link to="/services/hr-consulting" className="hover:text-[#f05a28] transition-colors">HR &amp; Recruitment</Link></li>
             </ul>
           </div>
 
@@ -84,13 +80,12 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Resources & Legal Col */}
+          {/* Tools Col */}
           <div>
             <h4 className="text-xs font-mono uppercase tracking-wider text-white font-bold mb-4">
-              Resources & Tools
+              Tools
             </h4>
             <ul className="space-y-2.5 text-xs text-[#b2b5be]">
-              <li><Link to="/insights" className="hover:text-[#f05a28] transition-colors">JUSTSKILL Insights</Link></li>
               <li><Link to="/resume-builder" className="hover:text-[#f05a28] transition-colors">ATS Resume Builder</Link></li>
               <li><Link to="/skills" className="hover:text-[#f05a28] transition-colors">JUSTSKILL Score</Link></li>
               <li><Link to="/verify" className="hover:text-[#f05a28] transition-colors">Verify Certificates</Link></li>
