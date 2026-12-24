@@ -46,6 +46,8 @@ const userSchema = new mongoose.Schema(
       title: { type: String, trim: true, maxlength: 140, required: true },
       tech: { type: String, trim: true, maxlength: 200 },
       link: { type: String, trim: true, maxlength: 300 },
+      imageUrl: { type: String, trim: true, maxlength: 1400050 },
+      videoUrl: { type: String, trim: true, maxlength: 4500000 },
       summary: { type: String, trim: true, maxlength: 600 },
       createdAt: { type: Date, default: Date.now },
     }],

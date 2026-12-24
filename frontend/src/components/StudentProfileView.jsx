@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Play, Plus, X } from 'lucide-react'
+import { Check, Play, Plus, Upload, X } from 'lucide-react'
+import { getYoutubeEmbedUrl, uploadProjectMedia } from '../utils/mediaUpload'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api'
 
@@ -71,6 +72,8 @@ export default function StudentProfileView({
   const [editOpen, setEditOpen] = useState(false)
   const [addProjectOpen, setAddProjectOpen] = useState(false)
   const [addCertOpen, setAddCertOpen] = useState(false)
+  const [videoPlayer, setVideoPlayer] = useState(null)
+  const [mediaBusy, setMediaBusy] = useState(false)
 
   const [editForm, setEditForm] = useState({
     name: '',
@@ -89,7 +92,7 @@ export default function StudentProfileView({
     linkedin: '',
     portfolioUrl: '',
   })
-  const [projectDraft, setProjectDraft] = useState({ title: '', tech: '', link: '', summary: '' })
+  const [projectDraft, setProjectDraft] = useState({ title: '', tech: '', link: '', imageUrl: '', videoUrl: '', summary: '' })
   const [certDraft, setCertDraft] = useState('')
   const [workflowStages, setWorkflowStages] = useState({})
 
@@ -167,8 +170,42 @@ export default function StudentProfileView({
     const nextProjects = [{ ...projectDraft, createdAt: new Date().toISOString() }, ...(user?.projects || [])]
     const ok = await patchProfile({ projects: nextProjects }, 'Project added to your profile.')
     if (ok) {
-      setProjectDraft({ title: '', tech: '', link: '', summary: '' })
+      setProjectDraft({ title: '', tech: '', link: '', imageUrl: '', videoUrl: '', summary: '' })
       setAddProjectOpen(false)
+    }
+  }
+
+  const handleProjectMediaUpload = async (projectIdx, kind, file) => {
+    if (!file || mediaBusy) return
+    setMediaBusy(true)
+    setNotice('')
+    try {
+      const url = await uploadProjectMedia(file, token, kind)
+      const list = [...(user?.projects || [])]
+      if (!list[projectIdx]) return
+      list[projectIdx] = {
+        ...list[projectIdx],
+        [kind === 'video' ? 'videoUrl' : 'imageUrl']: url,
+      }
+      await patchProfile({ projects: list }, `Project ${kind} updated.`)
+    } catch (err) {
+      setNotice(err.message)
+    } finally {
+      setMediaBusy(false)
+    }
+  }
+
+  const handleDraftMediaUpload = async (kind, file) => {
+    if (!file || mediaBusy) return
+    setMediaBusy(true)
+    setNotice('')
+    try {
+      const url = await uploadProjectMedia(file, token, kind)
+      setProjectDraft((p) => ({ ...p, [kind === 'video' ? 'videoUrl' : 'imageUrl']: url }))
+    } catch (err) {
+      setNotice(err.message)
+    } finally {
+      setMediaBusy(false)
     }
   }
 
@@ -618,17 +655,72 @@ export default function StudentProfileView({
                 {(user?.projects || []).map((proj, idx) => (
                   <article key={proj._id || idx} className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px] flex flex-col gap-3.5">
                     <div className="grid grid-cols-2 gap-2.5">
-                      <div
-                        className="w-full aspect-[4/3] rounded-xl flex items-center justify-center text-[13px] font-semibold text-[#565B66]"
+                      <label
+                        className="relative w-full aspect-[4/3] rounded-xl overflow-hidden flex flex-col items-center justify-center gap-1.5 text-[13px] font-semibold text-[#565B66] cursor-pointer group"
                         style={{ background: PROJECT_TINTS[idx % PROJECT_TINTS.length] }}
                       >
-                        Project photo
-                      </div>
-                      <div className="w-full aspect-[4/3] bg-[#12141A] rounded-xl flex flex-col items-center justify-center gap-2 text-white text-[13px] font-semibold">
-                        <span className="w-11 h-11 rounded-full bg-[#FF5A36] flex items-center justify-center">
-                          <Play className="w-[18px] h-[18px] fill-[#12141A] text-[#12141A]" />
-                        </span>
-                        Demo video
+                        {proj.imageUrl ? (
+                          <>
+                            <img src={proj.imageUrl} alt={proj.title} className="w-full h-full object-cover" />
+                            <span className="absolute inset-0 bg-black/55 text-white text-xs font-semibold opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                              Change photo
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-4 h-4 text-[#565B66]" />
+                            <span>Upload photo</span>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          className="hidden"
+                          disabled={mediaBusy}
+                          onChange={(e) => handleProjectMediaUpload(idx, 'image', e.target.files?.[0])}
+                        />
+                      </label>
+
+                      <div className="relative w-full aspect-[4/3] bg-[#12141A] rounded-xl overflow-hidden flex flex-col items-center justify-center gap-2 text-white text-[13px] font-semibold">
+                        {proj.videoUrl ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setVideoPlayer({ title: proj.title, url: proj.videoUrl })}
+                              aria-label={`Play demo video for ${proj.title}`}
+                              className="w-full h-full flex flex-col items-center justify-center gap-2 bg-transparent border-0 text-white cursor-pointer"
+                            >
+                              <span className="w-11 h-11 rounded-full bg-[#FF5A36] flex items-center justify-center">
+                                <Play className="w-[18px] h-[18px] fill-[#12141A] text-[#12141A]" />
+                              </span>
+                              <span>Watch demo</span>
+                            </button>
+                            <label className="absolute top-2 right-2 px-2 py-1 rounded-md bg-black/70 text-[11px] font-semibold text-white cursor-pointer hover:bg-black">
+                              Change
+                              <input
+                                type="file"
+                                accept="video/mp4,video/webm,video/quicktime"
+                                className="hidden"
+                                disabled={mediaBusy}
+                                onChange={(e) => handleProjectMediaUpload(idx, 'video', e.target.files?.[0])}
+                              />
+                            </label>
+                          </>
+                        ) : (
+                          <label className="w-full h-full flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-white/5 transition-colors">
+                            <span className="w-11 h-11 rounded-full bg-[#FF5A36] flex items-center justify-center">
+                              <Upload className="w-[18px] h-[18px] text-[#12141A]" />
+                            </span>
+                            <span>{mediaBusy ? 'Uploading…' : 'Upload video'}</span>
+                            <input
+                              type="file"
+                              accept="video/mp4,video/webm,video/quicktime"
+                              className="hidden"
+                              disabled={mediaBusy}
+                              onChange={(e) => handleProjectMediaUpload(idx, 'video', e.target.files?.[0])}
+                            />
+                          </label>
+                        )}
                       </div>
                     </div>
                     <div>
@@ -1015,8 +1107,26 @@ export default function StudentProfileView({
                 onChange={(e) => setProjectDraft((p) => ({ ...p, summary: e.target.value }))}
                 className="rounded-xl border border-[#E3E1D8] bg-[#FBFAF7] p-3 text-sm"
               />
-              <button type="submit" disabled={saving} className="h-11 rounded-[10px] bg-[#FF5A36] text-[#12141A] text-sm font-semibold">
-                {saving ? 'Saving…' : 'Save project'}
+              <div className="grid grid-cols-2 gap-2.5">
+                <label className="h-10 rounded-xl border border-[#E3E1D8] bg-[#FBFAF7] px-3 text-xs font-semibold text-[#12141A] flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#F4F3EE]">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{projectDraft.imageUrl ? 'Photo ready ✓' : 'Upload photo'}</span>
+                  <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" disabled={mediaBusy} onChange={(e) => handleDraftMediaUpload('image', e.target.files?.[0])} />
+                </label>
+                <label className="h-10 rounded-xl border border-[#E3E1D8] bg-[#FBFAF7] px-3 text-xs font-semibold text-[#12141A] flex items-center justify-center gap-1.5 cursor-pointer hover:bg-[#F4F3EE]">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>{projectDraft.videoUrl ? 'Video ready ✓' : 'Upload video'}</span>
+                  <input type="file" accept="video/mp4,video/webm,video/quicktime" className="hidden" disabled={mediaBusy} onChange={(e) => handleDraftMediaUpload('video', e.target.files?.[0])} />
+                </label>
+              </div>
+              <input
+                placeholder="Or paste demo video URL (YouTube / MP4)"
+                value={projectDraft.videoUrl.startsWith('data:') ? '' : projectDraft.videoUrl}
+                onChange={(e) => setProjectDraft((p) => ({ ...p, videoUrl: e.target.value }))}
+                className="h-10 rounded-xl border border-[#E3E1D8] bg-[#FBFAF7] px-3 text-sm"
+              />
+              <button type="submit" disabled={saving || mediaBusy} className="h-11 rounded-[10px] bg-[#FF5A36] text-[#12141A] text-sm font-semibold">
+                {saving ? 'Saving…' : mediaBusy ? 'Uploading media…' : 'Save project'}
               </button>
             </form>
           </div>
@@ -1045,6 +1155,30 @@ export default function StudentProfileView({
                 {saving ? 'Saving…' : 'Add certificate'}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* VIDEO PLAYER MODAL */}
+      {videoPlayer && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) setVideoPlayer(null) }}>
+          <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-2xl w-full p-5 flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-heading text-lg font-bold text-[#12141A] m-0">{videoPlayer.title} — Demo</h2>
+              <button type="button" onClick={() => setVideoPlayer(null)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {getYoutubeEmbedUrl(videoPlayer.url) ? (
+              <iframe
+                src={getYoutubeEmbedUrl(videoPlayer.url)}
+                title={videoPlayer.title}
+                className="w-full aspect-video rounded-xl border-0"
+                allowFullScreen
+              />
+            ) : (
+              <video src={videoPlayer.url} controls autoPlay className="w-full max-h-[70vh] rounded-xl bg-black" />
+            )}
           </div>
         </div>
       )}

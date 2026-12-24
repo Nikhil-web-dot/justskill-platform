@@ -187,10 +187,26 @@ export async function updateProfile(req, res) {
         if (!isSafeHttpUrl(link)) {
           return res.status(400).json({ message: 'Project link must be a valid http:// or https:// URL.' })
         }
+        const imageUrl = typeof item.imageUrl === 'string' ? item.imageUrl.trim() : ''
+        if (imageUrl && !imageUrl.startsWith('data:image/') && !isSafeHttpUrl(imageUrl)) {
+          return res.status(400).json({ message: 'Project image must be an uploaded image or valid URL.' })
+        }
+        if (imageUrl.startsWith('data:image/') && imageUrl.length > 1400000) {
+          return res.status(400).json({ message: 'Project image must be 1 MB or smaller.' })
+        }
+        const videoUrl = typeof item.videoUrl === 'string' ? item.videoUrl.trim() : ''
+        if (videoUrl && !videoUrl.startsWith('data:video/') && !isSafeHttpUrl(videoUrl)) {
+          return res.status(400).json({ message: 'Project video must be an uploaded video or valid URL.' })
+        }
+        if (videoUrl.startsWith('data:video/') && videoUrl.length > 4500000) {
+          return res.status(400).json({ message: 'Project video must be 3 MB or smaller without Cloudinary.' })
+        }
         projects.push({
           title: item.title.trim().slice(0, 140),
           tech: typeof item.tech === 'string' ? item.tech.trim().slice(0, 200) : '',
           link: link.slice(0, 300),
+          imageUrl,
+          videoUrl,
           summary: typeof item.summary === 'string' ? item.summary.trim().slice(0, 600) : '',
           createdAt: item.createdAt || new Date(),
         })
