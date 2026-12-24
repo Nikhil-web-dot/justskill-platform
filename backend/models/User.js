@@ -141,6 +141,8 @@ const userSchema = new mongoose.Schema(
     roadmapCompleted: [{ type: String, trim: true }],
     openToMentoring: { type: Boolean, default: false },
     canRefer: { type: Boolean, default: false },
+    mockInterviews: { type: Boolean, default: false },
+    visibleToStudents: { type: Boolean, default: true },
     
     // Consultant specific
     specialization: { type: String },

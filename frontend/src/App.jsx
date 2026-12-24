@@ -72,6 +72,8 @@ function RouteNavbar() {
     pathname.startsWith('/portal/student') ||
     pathname.startsWith('/portal/candidate') ||
     pathname.startsWith('/portal/faculty') ||
+    pathname.startsWith('/portal/professional') ||
+    pathname.startsWith('/portal/freelancer') ||
     pathname.startsWith('/portal/company') ||
     pathname.startsWith('/portal/admin');
   return hideNavbar ? null : <Navbar />;

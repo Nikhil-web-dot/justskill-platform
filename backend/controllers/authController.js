@@ -56,6 +56,8 @@ function publicUser(user) {
     roadmapCompleted: user.roadmapCompleted || [],
     openToMentoring: Boolean(user.openToMentoring),
     canRefer: Boolean(user.canRefer),
+    mockInterviews: Boolean(user.mockInterviews),
+    visibleToStudents: user.visibleToStudents !== false,
     aiVisibilityScore: user.aiVisibilityScore,
     verificationBadge: user.verificationBadge || { verified: false },
     skillTests: user.skillTests || [],
@@ -242,6 +244,24 @@ export async function updateProfile(req, res) {
         posts.push({ type: post.type, content, createdAt: post.createdAt || new Date() })
       }
       req.user.networkPosts = posts
+    }
+    if (Object.hasOwn(req.body, 'openToMentoring')) {
+      req.user.openToMentoring = Boolean(req.body.openToMentoring)
+    }
+    if (Object.hasOwn(req.body, 'canRefer')) {
+      req.user.canRefer = Boolean(req.body.canRefer)
+    }
+    if (Object.hasOwn(req.body, 'mockInterviews')) {
+      req.user.mockInterviews = Boolean(req.body.mockInterviews)
+    }
+    if (Object.hasOwn(req.body, 'visibleToStudents')) {
+      req.user.visibleToStudents = Boolean(req.body.visibleToStudents)
+    }
+    if (Object.hasOwn(req.body, 'certifications')) {
+      const certs = Array.isArray(req.body.certifications)
+        ? req.body.certifications
+        : String(req.body.certifications || '').split('\n')
+      req.user.certifications = certs.map((c) => String(c).trim()).filter(Boolean).slice(0, 30)
     }
     if (Object.hasOwn(req.body, 'profilePhoto')) {
       const profilePhoto = req.body.profilePhoto

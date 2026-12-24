@@ -30,6 +30,7 @@ import { useAuth } from '../context/AuthContext'
 import siteLogo from '../assets/LOGO.svg'
 import { fetchCompanyOpportunities } from '../utils/opportunityApi'
 import { submitOpportunityApplication } from '../utils/applicationApi'
+import StudentProfileView from '../components/StudentProfileView'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api'
 
@@ -1017,185 +1018,14 @@ export default function StudentDashboard() {
             PAGE 2: STUDENT PROFILE
         ================================================================= */}
         {section === 'profile' && (
-          <div className="space-y-6">
-            <section className="overflow-hidden rounded-3xl border border-[#e6e4dd] bg-white shadow-xs">
-              <div className="relative h-28 bg-[#13161c] overflow-hidden">
-                <svg className="pointer-events-none absolute -bottom-16 right-8 h-64 w-64 opacity-50" viewBox="0 0 260 260" fill="none">
-                  <circle cx="150" cy="150" r="40" stroke="#f05a28" strokeWidth="1.5" />
-                  <circle cx="150" cy="150" r="75" stroke="#f05a28" strokeWidth="1.2" strokeOpacity="0.6" />
-                  <circle cx="150" cy="150" r="110" stroke="#f05a28" strokeWidth="1" strokeOpacity="0.3" />
-                </svg>
-              </div>
-              <div className="px-6 pb-6 -mt-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4 relative z-10">
-                <div className="flex items-end gap-4">
-                  <div className="flex h-18 w-18 items-center justify-center rounded-full border-4 border-white bg-[#f05a28] font-heading text-xl font-bold text-white shadow-sm">
-                    {initials(user?.name)}
-                  </div>
-                  <div className="pb-1">
-                    <h1 className="font-heading text-2xl font-bold text-[#13161c]">{user?.name || 'Student Profile'}</h1>
-                    <p className="text-xs text-[#6e6c65]">
-                      {[user?.degree || user?.education, user?.institute, user?.location].filter(Boolean).join(' · ') || 'Add your degree and institute'}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(window.location.href).catch(() => {})
-                      setProfileNotice('Profile link copied.')
-                    }}
-                    className="rounded-xl bg-[#f05a28] px-4 py-2 text-xs font-bold text-white hover:bg-[#d94d1f]"
-                  >
-                    Share profile
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingProfile((v) => !v)}
-                    className="rounded-xl border border-[#dcdad2] bg-white px-4 py-2 text-xs font-bold text-[#13161c] hover:bg-[#faf9f6]"
-                  >
-                    {editingProfile ? 'Cancel' : 'Edit profile'}
-                  </button>
-                </div>
-              </div>
-            </section>
-
-            {profileNotice && (
-              <div className="rounded-2xl border border-[#ccebd9] bg-[#e8f5ee] px-4 py-2.5 text-xs font-semibold text-[#146c43]">
-                {profileNotice}
-              </div>
-            )}
-
-            {editingProfile && (
-              <form onSubmit={saveProfile} className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs grid gap-4 sm:grid-cols-2">
-                <input value={profileForm.name} onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))} placeholder="Full name" className="rounded-xl border border-[#dcdad2] px-3 py-2 text-xs" required />
-                <input value={profileForm.institute} onChange={(e) => setProfileForm((p) => ({ ...p, institute: e.target.value }))} placeholder="Institute / University" className="rounded-xl border border-[#dcdad2] px-3 py-2 text-xs" />
-                <input value={profileForm.degree} onChange={(e) => setProfileForm((p) => ({ ...p, degree: e.target.value }))} placeholder="Degree (e.g. Final-year B.Tech ECE)" className="rounded-xl border border-[#dcdad2] px-3 py-2 text-xs" />
-                <input value={profileForm.location} onChange={(e) => setProfileForm((p) => ({ ...p, location: e.target.value }))} placeholder="Location (e.g. Silchar, Assam)" className="rounded-xl border border-[#dcdad2] px-3 py-2 text-xs" />
-                <input value={profileForm.skills} onChange={(e) => setProfileForm((p) => ({ ...p, skills: e.target.value }))} placeholder="Skills (comma separated)" className="rounded-xl border border-[#dcdad2] px-3 py-2 text-xs sm:col-span-2" />
-                <textarea rows={3} value={profileForm.summary} onChange={(e) => setProfileForm((p) => ({ ...p, summary: e.target.value }))} placeholder="About you..." className="rounded-xl border border-[#dcdad2] px-3 py-2 text-xs sm:col-span-2" />
-                <div className="sm:col-span-2 flex justify-end">
-                  <button type="submit" disabled={profileSaving} className="rounded-xl bg-[#13161c] px-5 py-2 text-xs font-bold text-white">
-                    {profileSaving ? 'Saving…' : 'Save changes'}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-              <div className="lg:col-span-8 space-y-6">
-                <section className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs">
-                  <h2 className="font-heading text-base font-bold text-[#13161c]">About</h2>
-                  <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#4f4d46]">
-                    {user?.summary || user?.bio || 'Click Edit profile to add a short summary of what you build and what roles you are open to.'}
-                  </p>
-                </section>
-
-                <section className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-4">
-                  <h2 className="font-heading text-base font-bold text-[#13161c]">Skills</h2>
-                  {(user?.skills || []).length === 0 ? (
-                    <p className="text-xs text-[#6e6c65]">No skills listed yet.</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {user.skills.map((skill, idx) => {
-                        const pct = Math.max(45, 90 - idx * 10)
-                        const level = pct >= 80 ? 'Advanced' : pct >= 60 ? 'Intermediate' : 'Learning'
-                        return (
-                          <div key={skill}>
-                            <div className="flex justify-between text-xs mb-1">
-                              <span className="font-semibold text-[#13161c]">{skill}</span>
-                              <span className="text-[#6e6c65]">{level}</span>
-                            </div>
-                            <div className="h-1.5 w-full rounded-full bg-[#eceae3] overflow-hidden">
-                              <div className={`h-full rounded-full ${level === 'Learning' ? 'bg-[#146c43]' : 'bg-[#f05a28]'}`} style={{ width: `${pct}%` }} />
-                            </div>
-                          </div>
-                        )
-                      })}
-                    </div>
-                  )}
-                </section>
-
-                <section className="rounded-3xl border border-[#e6e4dd] bg-white p-6 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-heading text-base font-bold text-[#13161c]">Projects</h2>
-                    <button type="button" onClick={() => setAddingProject((v) => !v)} className="text-xs font-bold text-[#f05a28]">
-                      {addingProject ? 'Close' : '+ Add project'}
-                    </button>
-                  </div>
-
-                  {addingProject && (
-                    <form onSubmit={saveProject} className="grid gap-3 rounded-2xl border border-[#e6e4dd] bg-[#faf9f6] p-4 sm:grid-cols-2">
-                      <input value={projectDraft.title} onChange={(e) => setProjectDraft((p) => ({ ...p, title: e.target.value }))} placeholder="Project title" className="rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs" required />
-                      <input value={projectDraft.tech} onChange={(e) => setProjectDraft((p) => ({ ...p, tech: e.target.value }))} placeholder="Tag / Tech (e.g. Embedded, Full-stack)" className="rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs" />
-                      <input value={projectDraft.summary} onChange={(e) => setProjectDraft((p) => ({ ...p, summary: e.target.value }))} placeholder="Short description" className="rounded-xl border border-[#dcdad2] bg-white px-3 py-2 text-xs sm:col-span-2" />
-                      <button type="submit" className="rounded-xl bg-[#13161c] px-4 py-2 text-xs font-bold text-white w-fit">Save to MongoDB</button>
-                    </form>
-                  )}
-
-                  {(user?.projects || []).length === 0 ? (
-                    <p className="text-xs text-[#6e6c65]">No projects added yet.</p>
-                  ) : (
-                    <div className="grid gap-4 sm:grid-cols-3">
-                      {user.projects.map((proj, idx) => (
-                        <article key={proj._id || idx} className="rounded-2xl border border-[#eceae3] bg-[#faf9f6] p-4 flex flex-col justify-between gap-3">
-                          <div>
-                            <span className={`inline-block rounded-lg px-2 py-0.5 text-[10px] font-bold ${idx % 3 === 0 ? 'bg-[#ede9fe] text-[#5b21b6]' : idx % 3 === 1 ? 'bg-[#fff1ec] text-[#c2410c]' : 'bg-[#e8f5ee] text-[#146c43]'}`}>
-                              {String(idx + 1).padStart(2, '0')}
-                            </span>
-                            <h3 className="mt-2.5 text-xs font-bold text-[#13161c]">{proj.title}</h3>
-                            <p className="mt-1 text-[11px] text-[#6e6c65] leading-relaxed">{proj.summary}</p>
-                          </div>
-                          {proj.tech && (
-                            <span className="w-fit rounded-lg border border-[#e6e4dd] bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#5c5a53]">
-                              {proj.tech}
-                            </span>
-                          )}
-                        </article>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              </div>
-
-              <aside className="lg:col-span-4 space-y-4">
-                <div className="rounded-3xl bg-[#13161c] p-5 text-white flex items-center gap-4">
-                  <ScoreRing value={scoreBreakdown.total || user?.aiVisibilityScore || 0} size={74} stroke={6} dark />
-                  <div>
-                    <h3 className="text-sm font-bold text-white">AI Recruiter Visibility</h3>
-                    <p className="mt-1 text-xs text-[#b2b5be]">Recruiter AI tools can find, read and verify this profile.</p>
-                  </div>
-                </div>
-
-                <div className="rounded-3xl border border-[#e6e4dd] bg-white p-5 shadow-xs space-y-3">
-                  <h3 className="text-xs font-bold text-[#13161c]">Verified credentials</h3>
-                  {certificates.length === 0 ? (
-                    <p className="text-xs text-[#6e6c65]">No verified credentials issued yet.</p>
-                  ) : (
-                    certificates.map((c) => (
-                      <div key={c.id} className="flex items-center gap-2.5 text-xs">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#e8f5ee] text-[#146c43]">
-                          <Check className="h-3.5 w-3.5" />
-                        </span>
-                        <div>
-                          <div className="font-bold text-[#13161c]">{c.programName}</div>
-                          <div className="text-[11px] text-[#6e6c65]">Verified by {c.organization || 'JUSTSKILL'}</div>
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                <div className="rounded-3xl border border-[#e6e4dd] bg-white p-5 shadow-xs space-y-3">
-                  <h3 className="text-xs font-bold text-[#13161c]">Learning roadmap</h3>
-                  <p className="text-[11px] text-[#6e6c65]">Search Engineering Foundations</p>
-                  <Link to={`${portalBase}/skills`} className="block w-full rounded-xl bg-[#13161c] py-2.5 text-center text-xs font-bold text-white">
-                    Continue roadmap
-                  </Link>
-                </div>
-              </aside>
-            </div>
-          </div>
+          <StudentProfileView
+            user={user}
+            setUser={setUser}
+            certificates={certificates}
+            applications={applications}
+            scoreTotal={scoreBreakdown.total || user?.aiVisibilityScore || 0}
+            portalBase={portalBase}
+          />
         )}
 
         {/* =================================================================
