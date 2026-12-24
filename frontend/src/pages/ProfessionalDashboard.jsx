@@ -682,19 +682,19 @@ export default function ProfessionalDashboard() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px]">
                 <div className="text-[13px] text-[#565B66]">Skill Score</div>
-                <div className="font-heading text-[30px] font-bold mt-1">{skillScore}</div>
+                <div className="font-heading text-[30px] font-bold text-[#12141A] mt-1">{skillScore}</div>
               </div>
               <div className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px]">
                 <div className="text-[13px] text-[#565B66]">Students mentored</div>
-                <div className="font-heading text-[30px] font-bold mt-1">{studentsMentoredCount}</div>
+                <div className="font-heading text-[30px] font-bold text-[#12141A] mt-1">{studentsMentoredCount}</div>
               </div>
               <div className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px]">
                 <div className="text-[13px] text-[#565B66]">Referrals made</div>
-                <div className="font-heading text-[30px] font-bold mt-1">{referralsMadeCount}</div>
+                <div className="font-heading text-[30px] font-bold text-[#12141A] mt-1">{referralsMadeCount}</div>
               </div>
               <div className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px]">
                 <div className="text-[13px] text-[#565B66]">Honours</div>
-                <div className="font-heading text-[30px] font-bold mt-1">{honoursList.length}</div>
+                <div className="font-heading text-[30px] font-bold text-[#12141A] mt-1">{honoursList.length}</div>
               </div>
             </div>
 
@@ -731,14 +731,14 @@ export default function ProfessionalDashboard() {
                 {activeTab === 'overview' && (
                   <>
                     <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                      <h2 className="m-0 mb-2.5 font-heading text-lg font-bold">About</h2>
+                      <h2 className="m-0 mb-2.5 font-heading text-lg font-bold text-[#12141A]">About</h2>
                       <p className="m-0 text-[15px] leading-relaxed text-[#22262F]">
                         {user?.summary || user?.bio || 'Add a short bio in Edit profile so students know your background and how you can help.'}
                       </p>
                     </section>
 
                     <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                      <h2 className="m-0 mb-4 font-heading text-lg font-bold">Personal and work information</h2>
+                      <h2 className="m-0 mb-4 font-heading text-lg font-bold text-[#12141A]">Personal and work information</h2>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {[
                           { label: 'Full name', value: user?.name || '—' },
@@ -759,7 +759,7 @@ export default function ProfessionalDashboard() {
                     </section>
 
                     <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                      <h2 className="m-0 mb-[18px] font-heading text-lg font-bold">Career path</h2>
+                      <h2 className="m-0 mb-[18px] font-heading text-lg font-bold text-[#12141A]">Career path</h2>
                       {careerTimeline.length === 0 ? (
                         <p className="text-sm text-[#565B66]">Update your current role, company, and education in Edit profile to display your career path.</p>
                       ) : (
@@ -785,7 +785,7 @@ export default function ProfessionalDashboard() {
 
                 {activeTab === 'workflow' && !isPreviewView && (
                   <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                    <h2 className="m-0 mb-1 font-heading text-lg font-bold">My workflow</h2>
+                    <h2 className="m-0 mb-1 font-heading text-lg font-bold text-[#12141A]">My workflow</h2>
                     <p className="m-0 mb-[18px] text-sm leading-relaxed text-[#565B66]">
                       Mentoring, referrals, interviews and talks that students asked for. Move a card forward as you act on it.
                     </p>
@@ -868,7 +868,7 @@ export default function ProfessionalDashboard() {
                               </div>
                             </div>
                             <div>
-                              <h3 className="m-0 text-[17px] font-semibold">{proj.title}</h3>
+                              <h3 className="m-0 text-[17px] font-semibold text-[#12141A]">{proj.title}</h3>
                               <div className="text-xs text-[#565B66] mt-0.5">
                                 {user?.currentCompany || 'Project'} · {proj.createdAt ? new Date(proj.createdAt).getFullYear() : '2025'}
                               </div>
@@ -967,14 +967,14 @@ export default function ProfessionalDashboard() {
 
                 {activeTab === 'honours' && (
                   <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                    <h2 className="m-0 mb-4 font-heading text-lg font-bold">Honours and achievements</h2>
+                    <h2 className="m-0 mb-4 font-heading text-lg font-bold text-[#12141A]">Honours and achievements</h2>
                     {honoursList.length === 0 ? (
                       <p className="text-sm text-[#565B66]">Add your honours and achievements in Edit profile.</p>
                     ) : (
                       <div className="flex flex-col gap-3">
                         {honoursList.map((h) => (
                           <div key={h.id} className="flex gap-4 items-start border border-[#E3E1D8] rounded-[14px] p-4 bg-[#FBFAF7]">
-                            <div className="min-w-[56px] font-heading text-lg font-bold">{h.year}</div>
+                            <div className="min-w-[56px] font-heading text-lg font-bold text-[#12141A]">{h.year}</div>
                             <div className="flex-1 min-w-0">
                               <div className="text-[15px] font-semibold">{h.title}</div>
                               <div className="text-[13px] leading-relaxed text-[#565B66] mt-0.5">{h.note}</div>
@@ -1015,7 +1015,7 @@ export default function ProfessionalDashboard() {
                     </text>
                   </svg>
                   <div>
-                    <div className="font-heading text-[17px] font-bold">Skill Score</div>
+                    <div className="font-heading text-[17px] font-bold text-white">Skill Score</div>
                     <button
                       type="button"
                       onClick={() => setScoreModalOpen(true)}
@@ -1027,7 +1027,7 @@ export default function ProfessionalDashboard() {
                 </section>
 
                 <section className="bg-white border border-[#E3E1D8] rounded-2xl p-[22px]">
-                  <h2 className="m-0 mb-3 font-heading text-base font-bold">What I offer students</h2>
+                  <h2 className="m-0 mb-3 font-heading text-base font-bold text-[#12141A]">What I offer students</h2>
                   <div className="flex flex-col gap-1">
                     {[
                       { key: 'openToMentoring', label: 'Open to mentoring', value: Boolean(user?.openToMentoring) },
@@ -1057,7 +1057,7 @@ export default function ProfessionalDashboard() {
                   <>
                     <section className="bg-white border border-[#E3E1D8] rounded-2xl p-[22px]">
                       <div className="flex justify-between items-baseline">
-                        <h2 className="m-0 font-heading text-base font-bold">Profile completeness</h2>
+                        <h2 className="m-0 font-heading text-base font-bold text-[#12141A]">Profile completeness</h2>
                         <span className="text-[13px] font-bold text-[#B93A1C]">{completenessItems.pct}%</span>
                       </div>
                       <div className="h-2 rounded-full bg-[#E3E1D8] overflow-hidden my-3 mb-3.5">
@@ -1110,7 +1110,7 @@ export default function ProfessionalDashboard() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-heading text-xl font-bold m-0">Edit alumni profile</h2>
+              <h2 className="font-heading text-xl font-bold text-[#12141A] m-0">Edit alumni profile</h2>
               <button type="button" onClick={() => setEditOpen(false)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
                 <X className="w-5 h-5" />
               </button>
@@ -1185,7 +1185,7 @@ export default function ProfessionalDashboard() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-heading text-lg font-bold m-0">Add work item</h2>
+              <h2 className="font-heading text-lg font-bold text-[#12141A] m-0">Add work item</h2>
               <button type="button" onClick={() => setAddWorkOpen(false)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
                 <X className="w-5 h-5" />
               </button>
@@ -1230,7 +1230,7 @@ export default function ProfessionalDashboard() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-heading text-lg font-bold m-0">Add certificate</h2>
+              <h2 className="font-heading text-lg font-bold text-[#12141A] m-0">Add certificate</h2>
               <button type="button" onClick={() => setAddCertOpen(false)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
                 <X className="w-5 h-5" />
               </button>
@@ -1256,7 +1256,7 @@ export default function ProfessionalDashboard() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-md w-full p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-lg font-bold m-0">Skill Score details</h2>
+              <h2 className="font-heading text-lg font-bold text-[#12141A] m-0">Skill Score details</h2>
               <button type="button" onClick={() => setScoreModalOpen(false)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
                 <X className="w-5 h-5" />
               </button>
@@ -1276,7 +1276,7 @@ export default function ProfessionalDashboard() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-heading text-lg font-bold m-0">Message {messageTarget.name}</h2>
+              <h2 className="font-heading text-lg font-bold text-[#12141A] m-0">Message {messageTarget.name}</h2>
               <button type="button" onClick={() => setMessageTarget(null)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
                 <X className="w-5 h-5" />
               </button>

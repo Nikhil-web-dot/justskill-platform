@@ -431,19 +431,19 @@ export default function StudentProfileView({
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px]">
           <div className="text-[13px] text-[#565B66]">Skill Score</div>
-          <div className="font-heading text-[30px] font-bold mt-1">{skillScore}</div>
+          <div className="font-heading text-[30px] font-bold text-[#12141A] mt-1">{skillScore}</div>
         </div>
         <div className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px]">
           <div className="text-[13px] text-[#565B66]">Projects</div>
-          <div className="font-heading text-[30px] font-bold mt-1">{(user?.projects || []).length}</div>
+          <div className="font-heading text-[30px] font-bold text-[#12141A] mt-1">{(user?.projects || []).length}</div>
         </div>
         <div className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px]">
           <div className="text-[13px] text-[#565B66]">Certificates</div>
-          <div className="font-heading text-[30px] font-bold mt-1">{allCertificates.length}</div>
+          <div className="font-heading text-[30px] font-bold text-[#12141A] mt-1">{allCertificates.length}</div>
         </div>
         <div className="bg-white border border-[#E3E1D8] rounded-2xl p-[18px]">
           <div className="text-[13px] text-[#565B66]">Honours</div>
-          <div className="font-heading text-[30px] font-bold mt-1">{honoursList.length}</div>
+          <div className="font-heading text-[30px] font-bold text-[#12141A] mt-1">{honoursList.length}</div>
         </div>
       </div>
 
@@ -479,14 +479,14 @@ export default function StudentProfileView({
           {activeTab === 'overview' && (
             <>
               <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                <h2 className="m-0 mb-2.5 font-heading text-lg font-bold">About</h2>
+                <h2 className="m-0 mb-2.5 font-heading text-lg font-bold text-[#12141A]">About</h2>
                 <p className="m-0 text-[15px] leading-relaxed text-[#22262F]">
                   {user?.summary || user?.bio || 'Click Edit profile to add a short summary of what you build and what roles you are open to.'}
                 </p>
               </section>
 
               <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                <h2 className="m-0 mb-4 font-heading text-lg font-bold">Personal information</h2>
+                <h2 className="m-0 mb-4 font-heading text-lg font-bold text-[#12141A]">Personal information</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {[
                     { label: 'Full name', value: user?.name || '—' },
@@ -507,7 +507,7 @@ export default function StudentProfileView({
               </section>
 
               <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                <h2 className="m-0 mb-4 font-heading text-lg font-bold">Skills</h2>
+                <h2 className="m-0 mb-4 font-heading text-lg font-bold text-[#12141A]">Skills</h2>
                 {(user?.skills || []).length === 0 ? (
                   <p className="text-sm text-[#565B66] m-0">Add skills in Edit profile to display your skill levels.</p>
                 ) : (
@@ -533,7 +533,7 @@ export default function StudentProfileView({
               </section>
 
               <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-                <h2 className="m-0 mb-[18px] font-heading text-lg font-bold">Education</h2>
+                <h2 className="m-0 mb-[18px] font-heading text-lg font-bold text-[#12141A]">Education</h2>
                 <div className="flex flex-col gap-[18px]">
                   <div className="flex gap-4">
                     <div className="flex flex-col items-center shrink-0">
@@ -556,7 +556,7 @@ export default function StudentProfileView({
 
           {activeTab === 'workflow' && (
             <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-              <h2 className="m-0 mb-1 font-heading text-lg font-bold">My workflow</h2>
+              <h2 className="m-0 mb-1 font-heading text-lg font-bold text-[#12141A]">My workflow</h2>
               <p className="m-0 mb-[18px] text-sm leading-relaxed text-[#565B66]">
                 Everything you are learning, building and applying for, in one board. Move a card forward when you finish a step.
               </p>
@@ -632,7 +632,7 @@ export default function StudentProfileView({
                       </div>
                     </div>
                     <div>
-                      <h3 className="m-0 text-[17px] font-semibold">{proj.title}</h3>
+                      <h3 className="m-0 text-[17px] font-semibold text-[#12141A]">{proj.title}</h3>
                       <div className="text-xs text-[#565B66] mt-0.5">
                         Student project · {proj.createdAt ? new Date(proj.createdAt).getFullYear() : '2026'}
                       </div>
@@ -767,14 +767,14 @@ export default function StudentProfileView({
 
           {activeTab === 'honours' && (
             <section className="bg-white border border-[#E3E1D8] rounded-2xl p-6">
-              <h2 className="m-0 mb-4 font-heading text-lg font-bold">Honours and achievements</h2>
+              <h2 className="m-0 mb-4 font-heading text-lg font-bold text-[#12141A]">Honours and achievements</h2>
               {honoursList.length === 0 ? (
                 <p className="text-sm text-[#565B66] m-0">Add your honours and achievements in Edit profile.</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {honoursList.map((h) => (
                     <div key={h.id} className="flex gap-4 items-start border border-[#E3E1D8] rounded-[14px] p-4 bg-[#FBFAF7]">
-                      <div className="min-w-[56px] font-heading text-lg font-bold">{h.year}</div>
+                      <div className="min-w-[56px] font-heading text-lg font-bold text-[#12141A]">{h.year}</div>
                       <div className="flex-1 min-w-0">
                         <div className="text-[15px] font-semibold">{h.title}</div>
                         <div className="text-[13px] leading-relaxed text-[#565B66] mt-0.5">{h.note}</div>
@@ -815,7 +815,7 @@ export default function StudentProfileView({
               </text>
             </svg>
             <div>
-              <div className="font-heading text-[17px] font-bold">Skill Score</div>
+              <div className="font-heading text-[17px] font-bold text-white">Skill Score</div>
               <Link to={`${portalBase}/skills`} className="inline-block mt-1.5 text-[13px] font-semibold text-[#FFB4A0] hover:underline">
                 Open score details
               </Link>
@@ -824,7 +824,7 @@ export default function StudentProfileView({
 
           <section className="bg-white border border-[#E3E1D8] rounded-2xl p-[22px]">
             <div className="flex justify-between items-baseline">
-              <h2 className="m-0 font-heading text-base font-bold">Profile completeness</h2>
+              <h2 className="m-0 font-heading text-base font-bold text-[#12141A]">Profile completeness</h2>
               <span className="text-[13px] font-bold text-[#B93A1C]">{completenessItems.pct}%</span>
             </div>
             <div className="h-2 rounded-full bg-[#E3E1D8] overflow-hidden my-3 mb-3.5">
@@ -847,7 +847,7 @@ export default function StudentProfileView({
           </section>
 
           <section className="bg-white border border-[#E3E1D8] rounded-2xl p-[22px]">
-            <h2 className="m-0 mb-3 font-heading text-base font-bold">Links</h2>
+            <h2 className="m-0 mb-3 font-heading text-base font-bold text-[#12141A]">Links</h2>
             <div className="flex flex-col gap-1">
               {[
                 { label: 'GitHub', url: user?.github },
@@ -896,7 +896,7 @@ export default function StudentProfileView({
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-heading text-xl font-bold m-0">Edit student profile</h2>
+              <h2 className="font-heading text-xl font-bold text-[#12141A] m-0">Edit student profile</h2>
               <button type="button" onClick={() => setEditOpen(false)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
                 <X className="w-5 h-5" />
               </button>
@@ -983,7 +983,7 @@ export default function StudentProfileView({
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-heading text-lg font-bold m-0">Add project</h2>
+              <h2 className="font-heading text-lg font-bold text-[#12141A] m-0">Add project</h2>
               <button type="button" onClick={() => setAddProjectOpen(false)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
                 <X className="w-5 h-5" />
               </button>
@@ -1028,7 +1028,7 @@ export default function StudentProfileView({
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-[#E3E1D8] rounded-2xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-heading text-lg font-bold m-0">Upload certificate</h2>
+              <h2 className="font-heading text-lg font-bold text-[#12141A] m-0">Upload certificate</h2>
               <button type="button" onClick={() => setAddCertOpen(false)} className="p-1.5 rounded-lg hover:bg-[#F4F3EE]">
                 <X className="w-5 h-5" />
               </button>
